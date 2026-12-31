@@ -22,7 +22,87 @@ import {
   X,
 } from 'lucide-react';
 import { AppTab, DocumentChecklist, UserProfile } from '../types';
+import { DOCUMENT_TEMPLATES } from '../data/templates';
 import { getChecklistStats, getItemStatus } from '../utils/storage';
+
+const SERVICE_SEARCH_INDEX: {
+  id: string;
+  title: string;
+  description: string;
+  keywords: string;
+  target: AppTab;
+}[] = [
+  {
+    id: 'srv-certified',
+    title: 'Certified Translation',
+    description: 'Word-for-word translation with signed Certificate of Accuracy',
+    keywords: 'certified accuracy statement translator official stamp birth marriage',
+    target: 'services',
+  },
+  {
+    id: 'srv-sworn',
+    title: 'Sworn / Court Translation',
+    description: 'Government- or court-authorized translator procedure',
+    keywords: 'sworn court legal authorized stamp visa europe',
+    target: 'services',
+  },
+  {
+    id: 'srv-notary',
+    title: 'Notarization & Apostille Guidance',
+    description: 'Verification steps for international and embassy submissions',
+    keywords: 'notary notarized apostille legalization embassy international hague',
+    target: 'services',
+  },
+  {
+    id: 'srv-academic',
+    title: 'Academic & Credential Translation',
+    description: 'Degrees, diplomas, mark sheets & university transcripts',
+    keywords: 'academic education degree diploma transcript mark sheet university',
+    target: 'services',
+  },
+  {
+    id: 'srv-eligibility',
+    title: 'Eligibility Check',
+    description: 'Check basic eligibility requirements before translating',
+    keywords: 'eligibility requirements check original copy valid',
+    target: 'eligibility',
+  },
+  {
+    id: 'srv-requirements',
+    title: 'Translation Requirements',
+    description: 'Simple rules on certified translation and verification',
+    keywords: 'requirements verification certified sworn notarized rules mistakes',
+    target: 'guide',
+  },
+  {
+    id: 'srv-process',
+    title: 'Process Guide',
+    description: '6-step walkthrough from document selection to submission',
+    keywords: 'process guide steps how to walkthrough procedure',
+    target: 'process',
+  },
+  {
+    id: 'srv-upload',
+    title: 'Upload Documents',
+    description: 'Upload PDF, JPG, or PNG scans and track file names',
+    keywords: 'upload pdf jpg png scan file attach',
+    target: 'upload',
+  },
+  {
+    id: 'srv-assessment',
+    title: 'Checklist Assessment',
+    description: 'Confirm requirements and view readiness summary',
+    keywords: 'assessment summary confirm review readiness',
+    target: 'assessment',
+  },
+  {
+    id: 'srv-languages',
+    title: 'Language Selection',
+    description: 'Choose preferred Indian or international language',
+    keywords: 'language tamil hindi english spanish french german arabic',
+    target: 'language',
+  },
+];
 
 interface HomeScreenProps {
   user: UserProfile;
@@ -113,6 +193,39 @@ export function HomeScreen({
 
   const visibleList = isDashboard ? filtered.slice(0, 3) : filtered;
 
+  const dashboardSearchResults = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!isDashboard || !q) return null;
+
+    const matchedCategories = DOCUMENT_TEMPLATES.filter(
+      (tpl) =>
+        tpl.title.toLowerCase().includes(q) ||
+        tpl.category.toLowerCase().includes(q) ||
+        tpl.subtitle.toLowerCase().includes(q) ||
+        tpl.authorityHint.toLowerCase().includes(q)
+    );
+
+    const matchedServices = SERVICE_SEARCH_INDEX.filter(
+      (srv) =>
+        srv.title.toLowerCase().includes(q) ||
+        srv.description.toLowerCase().includes(q) ||
+        srv.keywords.includes(q)
+    );
+
+    const matchedChecklists = filtered;
+
+    return {
+      query: query.trim(),
+      categories: matchedCategories,
+      services: matchedServices,
+      checklists: matchedChecklists,
+      total:
+        matchedCategories.length +
+        matchedServices.length +
+        matchedChecklists.length,
+    };
+  }, [isDashboard, query, filtered]);
+
   return (
     <>
       {isDashboard && (
@@ -132,6 +245,138 @@ export function HomeScreen({
           >
             <User size={19} />
           </button>
+        </section>
+      )}
+
+      {isDashboard && (
+        <section aria-label="Search documents and services">
+          <div className="search-box">
+            <Search size={17} className="search-icon" />
+            <input
+              className="search-input"
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search document categories or services..."
+              aria-label="Search document categories and services"
+            />
+            {query && (
+              <button
+                type="button"
+                className="mini-btn"
+                style={{ position: 'absolute', right: 8 }}
+                onClick={() => setQuery('')}
+                aria-label="Clear search"
+              >
+                <X size={16} />
+              </button>
+            )}
+          </div>
+
+          {dashboardSearchResults && (
+            <div className="search-results-panel" role="region" aria-label="Search results">
+              <div className="section-header" style={{ marginBottom: 6 }}>
+                <span className="section-title" style={{ fontSize: 13 }}>
+                  Search Results ({dashboardSearchResults.total})
+                </span>
+                <button
+                  type="button"
+                  className="text-link"
+                  style={{ fontSize: 12 }}
+                  onClick={() => setQuery('')}
+                >
+                  Clear
+                </button>
+              </div>
+
+              {dashboardSearchResults.total === 0 ? (
+                <div className="card empty-state" style={{ padding: '20px 14px' }}>
+                  <Search size={22} />
+                  <h3>No matches for “{dashboardSearchResults.query}”</h3>
+                  <p>Try searching “birth”, “marriage”, “certified”, or “apostille”.</p>
+                </div>
+              ) : (
+                <div className="list-stack">
+                  {dashboardSearchResults.categories.length > 0 && (
+                    <div className="search-group">
+                      <p className="search-group-label">
+                        Document Categories ({dashboardSearchResults.categories.length})
+                      </p>
+                      {dashboardSearchResults.categories.map((cat) => (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          className="search-result-row"
+                          onClick={() => onNavigate('documents')}
+                        >
+                          <div className="search-result-icon">
+                            <FolderOpen size={15} />
+                          </div>
+                          <div className="search-result-body">
+                            <span className="search-result-title">{cat.title}</span>
+                            <span className="search-result-sub">{cat.category} · {cat.items.length} checks</span>
+                          </div>
+                          <ArrowRight size={14} color="var(--text-muted)" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {dashboardSearchResults.services.length > 0 && (
+                    <div className="search-group">
+                      <p className="search-group-label">
+                        Service Information ({dashboardSearchResults.services.length})
+                      </p>
+                      {dashboardSearchResults.services.map((srv) => (
+                        <button
+                          key={srv.id}
+                          type="button"
+                          className="search-result-row"
+                          onClick={() => onNavigate(srv.target)}
+                        >
+                          <div className="search-result-icon service">
+                            <Briefcase size={15} />
+                          </div>
+                          <div className="search-result-body">
+                            <span className="search-result-title">{srv.title}</span>
+                            <span className="search-result-sub">{srv.description}</span>
+                          </div>
+                          <ArrowRight size={14} color="var(--text-muted)" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {dashboardSearchResults.checklists.length > 0 && (
+                    <div className="search-group">
+                      <p className="search-group-label">
+                        Your Checklists ({dashboardSearchResults.checklists.length})
+                      </p>
+                      {dashboardSearchResults.checklists.map((chk) => (
+                        <button
+                          key={chk.id}
+                          type="button"
+                          className="search-result-row"
+                          onClick={() => onOpenChecklist(chk.id)}
+                        >
+                          <div className="search-result-icon checklist">
+                            <ClipboardList size={15} />
+                          </div>
+                          <div className="search-result-body">
+                            <span className="search-result-title">{chk.title}</span>
+                            <span className="search-result-sub">
+                              {chk.sourceLanguage} → {chk.targetLanguage}
+                            </span>
+                          </div>
+                          <ArrowRight size={14} color="var(--text-muted)" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
         </section>
       )}
 
