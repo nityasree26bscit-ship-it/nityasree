@@ -2313,3 +2313,46 @@ textarea {
 .missing-step-box strong {
   color: var(--primary);
 }
+
+/* Priority Follow-Up Checklist */
+.prio-summary-high {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.prio-summary-medium {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.prio-summary-low {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.prio-badge-high {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.prio-badge-medium {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.prio-badge-low {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.prio-card-high {
+  border-left: 3px solid var(--danger);
+}
+
+.prio-card-medium {
+  border-left: 3px solid var(--warning);
+}
+
+.prio-card-low {
+  border-left: 3px solid var(--primary);
+}

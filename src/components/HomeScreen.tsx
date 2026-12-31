@@ -8,6 +8,7 @@ import {
   ClipboardCheck,
   ClipboardList,
   FileText,
+  Flag,
   FolderOpen,
   Globe2,
   Plus,
@@ -61,12 +62,26 @@ export function HomeScreen({
         }).length,
       0
     );
+    const highPriorityCount = checklists.reduce(
+      (sum, c) =>
+        sum +
+        c.items.filter((i) => {
+          const s = getItemStatus(i);
+          if (s === 'completed') return false;
+          return (
+            s === 'missing' ||
+            (i.required && (i.phase === 'Preparation' || i.phase === 'Certification'))
+          );
+        }).length,
+      0
+    );
     const percent = totalItems === 0 ? 0 : Math.round((doneItems / totalItems) * 100);
     return {
       totalItems,
       doneItems,
       readyCount,
       missingActionsCount,
+      highPriorityCount,
       activeCount: checklists.length - readyCount,
       percent,
     };
@@ -290,6 +305,33 @@ export function HomeScreen({
                       overall.missingActionsCount === 1 ? '' : 's'
                     } with steps`
                   : 'All required actions completed'}
+              </span>
+            </div>
+            <ArrowRight size={16} color="var(--primary)" />
+          </button>
+
+          <button
+            type="button"
+            className="req-banner-link"
+            onClick={() => onNavigate('priority')}
+          >
+            <div
+              className="req-banner-icon"
+              style={{
+                background:
+                  overall.highPriorityCount > 0 ? '#b91c1c' : 'var(--primary)',
+              }}
+            >
+              <Flag size={18} />
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <span className="req-banner-title">Priority Checklist</span>
+              <span className="req-banner-sub">
+                {overall.highPriorityCount > 0
+                  ? `${overall.highPriorityCount} high priority action${
+                      overall.highPriorityCount === 1 ? '' : 's'
+                    } to do first`
+                  : 'High, Medium & Low follow-up list'}
               </span>
             </div>
             <ArrowRight size={16} color="var(--primary)" />

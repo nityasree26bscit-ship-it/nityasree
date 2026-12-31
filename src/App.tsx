@@ -45,6 +45,7 @@ import { EligibilityScreen } from './components/EligibilityScreen';
 import { DocumentUploadScreen } from './components/DocumentUploadScreen';
 import { AssessmentScreen } from './components/AssessmentScreen';
 import { MissingActionsScreen } from './components/MissingActionsScreen';
+import { PriorityChecklistScreen } from './components/PriorityChecklistScreen';
 import { SettingsScreen } from './components/SettingsScreen';
 
 export default function App() {
@@ -403,6 +404,12 @@ export default function App() {
           />
         ) : activeTab === 'missing' ? (
           <MissingActionsScreen
+            checklists={checklists}
+            onMarkItemDone={handleMarkItemDone}
+            onOpenChecklist={(id) => setSelectedId(id)}
+          />
+        ) : activeTab === 'priority' ? (
+          <PriorityChecklistScreen
             checklists={checklists}
             onMarkItemDone={handleMarkItemDone}
             onOpenChecklist={(id) => setSelectedId(id)}
