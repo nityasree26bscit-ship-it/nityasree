@@ -31,24 +31,18 @@ npm run build
 
 ## Android APK Generation (Capacitor)
 
-The production bundle (`dist/`) and `capacitor.config.json` are pre-configured for Android APK builds:
+The Android Capacitor project is in `android/`. Building it requires Android Studio with Android SDK Platform 37 and a JDK (Android Studio includes a bundled JDK).
 
 ```bash
-# 1. Install Capacitor packages (requires Node.js + Android Studio)
-npm install @capacitor/core @capacitor/cli @capacitor/android
-
-# 2. Build the web app
+# Build the web app and sync it into Android
 npm run build
-
-# 3. Add Android platform & sync assets
-npx cap add android
 npx cap sync android
 
-# 4. Open in Android Studio to build the release APK
+# Open the native project
 npx cap open android
 ```
 
-In Android Studio, go to **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
+In Android Studio, go to **Build → Build Bundle(s) / APK(s) → Build APK(s)**. The APK is written under `android/app/build/outputs/apk/`. Run `npx cap add android` only if the Android project is missing.
 
 ## Project Structure
 

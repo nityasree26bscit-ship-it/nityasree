@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Transcheck</string>
+    <string name="title_activity_main">Transcheck</string>
+    <string name="package_name">com.transcheck.app</string>
+    <string name="custom_url_scheme">com.transcheck.app</string>
+</resources>
