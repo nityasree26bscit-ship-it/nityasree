@@ -1,31 +1,42 @@
 import { useMemo, useState } from 'react';
 import {
   ArrowRight,
+  BookOpen,
   Calendar,
   CheckCircle2,
+  ClipboardList,
   FileText,
+  FolderOpen,
   Plus,
   Search,
+  User,
   X,
 } from 'lucide-react';
-import { DocumentChecklist } from '../types';
+import { AppTab, DocumentChecklist, UserProfile } from '../types';
 import { getChecklistStats } from '../utils/storage';
 
 interface HomeScreenProps {
+  user: UserProfile;
   checklists: DocumentChecklist[];
+  mode?: 'dashboard' | 'checklist';
   onOpenChecklist: (id: string) => void;
-  onGoToTemplates: () => void;
+  onNavigate: (tab: AppTab) => void;
 }
 
 type StatusFilter = 'All' | 'In Progress' | 'Ready';
 
 export function HomeScreen({
+  user,
   checklists,
+  mode = 'dashboard',
   onOpenChecklist,
-  onGoToTemplates,
+  onNavigate,
 }: HomeScreenProps) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<StatusFilter>('All');
+
+  const firstName = user.name.trim().split(/\s+/)[0] || user.name;
+  const isDashboard = mode === 'dashboard';
 
   const overall = useMemo(() => {
     const totalItems = checklists.reduce((sum, c) => sum + c.items.length, 0);
@@ -63,8 +74,30 @@ export function HomeScreen({
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   }, [checklists, query, filter]);
 
+  const visibleList = isDashboard ? filtered.slice(0, 3) : filtered;
+
   return (
     <>
+      {isDashboard && (
+        <section className="dashboard-welcome" aria-label="Welcome message">
+          <div>
+            <p className="dashboard-greeting-eyebrow">Welcome back</p>
+            <h2 className="dashboard-greeting-title">Hello, {firstName}!</h2>
+            <p className="dashboard-greeting-sub">
+              Track and prepare your public document translations with ease.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="dashboard-avatar-btn"
+            onClick={() => onNavigate('profile')}
+            aria-label="Open profile"
+          >
+            <User size={19} />
+          </button>
+        </section>
+      )}
+
       <section className="hero-card" aria-label="Overall Readiness">
         <div className="hero-top">
           <div>
@@ -99,53 +132,139 @@ export function HomeScreen({
         </div>
       </section>
 
-      <div className="search-box">
-        <Search size={17} className="search-icon" />
-        <input
-          className="search-input"
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search document, language, or authority..."
-          aria-label="Search checklists"
-        />
-        {query && (
+      {isDashboard && (
+        <section aria-label="Available services">
+          <div className="section-header" style={{ marginBottom: 10 }}>
+            <h3 className="section-title">Available Services</h3>
+          </div>
+          <div className="services-grid">
+            <button
+              type="button"
+              className="service-card"
+              onClick={() => onNavigate('checklist')}
+            >
+              <div className="service-icon">
+                <ClipboardList size={20} />
+              </div>
+              <span className="service-title">Checklist</span>
+              <span className="service-sub">
+                {checklists.length} active packets
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className="service-card"
+              onClick={() => onNavigate('documents')}
+            >
+              <div className="service-icon service-icon-teal">
+                <FolderOpen size={20} />
+              </div>
+              <span className="service-title">Documents</span>
+              <span className="service-sub">
+                7 ready templates
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className="service-card"
+              onClick={() => onNavigate('guide')}
+            >
+              <div className="service-icon service-icon-sky">
+                <BookOpen size={20} />
+              </div>
+              <span className="service-title">Translation Guide</span>
+              <span className="service-sub">
+                Certified &amp; apostille tips
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className="service-card"
+              onClick={() => onNavigate('profile')}
+            >
+              <div className="service-icon service-icon-slate">
+                <User size={20} />
+              </div>
+              <span className="service-title">Profile</span>
+              <span className="service-sub">
+                Account &amp; backup
+              </span>
+            </button>
+          </div>
+        </section>
+      )}
+
+      {!isDashboard && (
+        <>
+          <div className="search-box">
+            <Search size={17} className="search-icon" />
+            <input
+              className="search-input"
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search document, language, or authority..."
+              aria-label="Search checklists"
+            />
+            {query && (
+              <button
+                type="button"
+                className="mini-btn"
+                style={{ position: 'absolute', right: 8 }}
+                onClick={() => setQuery('')}
+                aria-label="Clear search"
+              >
+                <X size={16} />
+              </button>
+            )}
+          </div>
+
+          <div className="chip-row" role="tablist" aria-label="Filter status">
+            {(['All', 'In Progress', 'Ready'] as StatusFilter[]).map((status) => (
+              <button
+                key={status}
+                type="button"
+                role="tab"
+                aria-selected={filter === status}
+                className={`chip ${filter === status ? 'active' : ''}`}
+                onClick={() => setFilter(status)}
+              >
+                {status}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+
+      <div className="section-header">
+        <h3 className="section-title">
+          {isDashboard ? 'Recent Checklists' : 'All Checklists'}
+        </h3>
+        {isDashboard ? (
           <button
             type="button"
-            className="mini-btn"
-            style={{ position: 'absolute', right: 8 }}
-            onClick={() => setQuery('')}
-            aria-label="Clear search"
+            className="text-link"
+            onClick={() => onNavigate('checklist')}
           >
-            <X size={16} />
+            View All
+            <ArrowRight size={14} />
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="text-link"
+            onClick={() => onNavigate('documents')}
+          >
+            <Plus size={15} />
+            New Packet
           </button>
         )}
       </div>
 
-      <div className="chip-row" role="tablist" aria-label="Filter status">
-        {(['All', 'In Progress', 'Ready'] as StatusFilter[]).map((status) => (
-          <button
-            key={status}
-            type="button"
-            role="tab"
-            aria-selected={filter === status}
-            className={`chip ${filter === status ? 'active' : ''}`}
-            onClick={() => setFilter(status)}
-          >
-            {status}
-          </button>
-        ))}
-      </div>
-
-      <div className="section-header">
-        <h3 className="section-title">Document Checklists</h3>
-        <button type="button" className="text-link" onClick={onGoToTemplates}>
-          <Plus size={15} />
-          New Packet
-        </button>
-      </div>
-
-      {filtered.length === 0 ? (
+      {visibleList.length === 0 ? (
         <div className="card empty-state">
           <FileText size={28} />
           <h3>No checklists found</h3>
@@ -158,7 +277,7 @@ export function HomeScreen({
             type="button"
             className="btn btn-primary"
             style={{ marginTop: 6 }}
-            onClick={onGoToTemplates}
+            onClick={() => onNavigate('documents')}
           >
             <Plus size={16} />
             Create Checklist
@@ -166,7 +285,7 @@ export function HomeScreen({
         </div>
       ) : (
         <div className="list-stack">
-          {filtered.map((checklist) => {
+          {visibleList.map((checklist) => {
             const stats = getChecklistStats(checklist);
             const isOverdue =
               !stats.isReady &&
@@ -185,7 +304,8 @@ export function HomeScreen({
                     <h4 className="card-title">{checklist.title}</h4>
                     <div className="card-meta">
                       <span>
-                        {checklist.sourceLanguage} <ArrowRight size={11} style={{ verticalAlign: 'middle' }} />{' '}
+                        {checklist.sourceLanguage}{' '}
+                        <ArrowRight size={11} style={{ verticalAlign: 'middle' }} />{' '}
                         {checklist.targetLanguage}
                       </span>
                       <span>·</span>

@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
-  BookOpen,
   ClipboardCheck,
+  ClipboardList,
+  FolderOpen,
   Home,
   Moon,
-  PlusSquare,
-  Settings,
   Sun,
+  User,
 } from 'lucide-react';
 import { AppTab, AuthMode, ChecklistPhase, DocumentChecklist, ThemeMode, UserProfile } from './types';
 import { getSeedChecklists } from './data/templates';
@@ -267,11 +267,21 @@ export default function App() {
           />
         ) : activeTab === 'home' ? (
           <HomeScreen
+            user={user}
             checklists={checklists}
+            mode="dashboard"
             onOpenChecklist={(id) => setSelectedId(id)}
-            onGoToTemplates={() => setActiveTab('templates')}
+            onNavigate={(tab) => setActiveTab(tab)}
           />
-        ) : activeTab === 'templates' ? (
+        ) : activeTab === 'checklist' ? (
+          <HomeScreen
+            user={user}
+            checklists={checklists}
+            mode="checklist"
+            onOpenChecklist={(id) => setSelectedId(id)}
+            onNavigate={(tab) => setActiveTab(tab)}
+          />
+        ) : activeTab === 'documents' ? (
           <TemplatesScreen onCreateChecklist={handleCreateChecklist} />
         ) : activeTab === 'guide' ? (
           <GuideScreen />
@@ -297,31 +307,31 @@ export default function App() {
             onClick={() => setActiveTab('home')}
           >
             <Home size={20} />
-            <span>Checklists</span>
+            <span>Home</span>
           </button>
           <button
             type="button"
-            className={`nav-item ${activeTab === 'templates' ? 'active' : ''}`}
-            onClick={() => setActiveTab('templates')}
+            className={`nav-item ${activeTab === 'checklist' ? 'active' : ''}`}
+            onClick={() => setActiveTab('checklist')}
           >
-            <PlusSquare size={20} />
-            <span>Templates</span>
+            <ClipboardList size={20} />
+            <span>Checklist</span>
           </button>
           <button
             type="button"
-            className={`nav-item ${activeTab === 'guide' ? 'active' : ''}`}
-            onClick={() => setActiveTab('guide')}
+            className={`nav-item ${activeTab === 'documents' || activeTab === 'guide' ? 'active' : ''}`}
+            onClick={() => setActiveTab('documents')}
           >
-            <BookOpen size={20} />
-            <span>Guide</span>
+            <FolderOpen size={20} />
+            <span>Documents</span>
           </button>
           <button
             type="button"
-            className={`nav-item ${activeTab === 'settings' ? 'active' : ''}`}
-            onClick={() => setActiveTab('settings')}
+            className={`nav-item ${activeTab === 'profile' ? 'active' : ''}`}
+            onClick={() => setActiveTab('profile')}
           >
-            <Settings size={20} />
-            <span>Settings</span>
+            <User size={20} />
+            <span>Profile</span>
           </button>
         </nav>
       )}
