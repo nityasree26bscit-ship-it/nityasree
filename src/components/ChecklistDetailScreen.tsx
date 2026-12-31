@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ChevronUp,
   ClipboardCopy,
+  FileDown,
   Info,
   MessageSquare,
   Plus,
@@ -18,6 +19,7 @@ import { ChecklistItemStatus, ChecklistPhase, DocumentChecklist } from '../types
 import { PHASES } from '../data/templates';
 import { getDocumentInfoByCategory } from '../data/documentInfo';
 import { formatSummaryText, getChecklistStats, getItemStatus } from '../utils/storage';
+import { downloadChecklistAsPdf } from '../utils/pdfExport';
 import { DocumentInfoCard } from './DocumentInfoCard';
 
 interface ChecklistDetailScreenProps {
@@ -89,6 +91,15 @@ export function ChecklistDetailScreen({
     } catch {
       onNotify('Could not copy automatically');
     }
+  };
+
+  const handleDownloadPdf = () => {
+    const opened = downloadChecklistAsPdf(checklist);
+    onNotify(
+      opened
+        ? 'Print dialog opened — choose "Save as PDF"'
+        : 'Pop-up blocked — downloaded printable HTML report'
+    );
   };
 
   const handleSaveNewItem = (e: React.FormEvent) => {
@@ -211,7 +222,7 @@ export function ChecklistDetailScreen({
             onClick={onSaveSnapshot}
           >
             <BookmarkCheck size={16} />
-            Save Checklist
+            Save
           </button>
           <button
             type="button"
@@ -222,6 +233,16 @@ export function ChecklistDetailScreen({
             Add
           </button>
         </div>
+
+        <button
+          type="button"
+          className="btn btn-secondary"
+          style={{ width: '100%', marginTop: 8, borderColor: 'var(--primary)', color: 'var(--primary)' }}
+          onClick={handleDownloadPdf}
+        >
+          <FileDown size={16} />
+          Download Checklist as PDF
+        </button>
       </section>
 
       {showAddForm && (

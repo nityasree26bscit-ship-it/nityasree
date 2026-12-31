@@ -460,6 +460,7 @@ export default function App() {
               }
             }}
             onBrowseChecklists={() => setActiveTab('checklist')}
+            onNotify={notify}
           />
         ) : activeTab === 'guide' ? (
           <GuideScreen />

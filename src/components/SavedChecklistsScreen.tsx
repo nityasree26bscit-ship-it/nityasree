@@ -7,15 +7,18 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
+  FileDown,
   Trash2,
 } from 'lucide-react';
 import { SavedChecklistSnapshot } from '../types';
+import { downloadSnapshotAsPdf } from '../utils/pdfExport';
 
 interface SavedChecklistsScreenProps {
   snapshots: SavedChecklistSnapshot[];
   onDeleteSnapshot: (id: string) => void;
   onOpenChecklist: (checklistId: string) => void;
   onBrowseChecklists: () => void;
+  onNotify: (message: string) => void;
 }
 
 type SavedFilter = 'All' | 'Completed' | 'Pending';
@@ -25,6 +28,7 @@ export function SavedChecklistsScreen({
   onDeleteSnapshot,
   onOpenChecklist,
   onBrowseChecklists,
+  onNotify,
 }: SavedChecklistsScreenProps) {
   const [filter, setFilter] = useState<SavedFilter>('All');
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -167,6 +171,22 @@ export function SavedChecklistsScreen({
                   </button>
 
                   <div style={{ display: 'flex', gap: 6 }}>
+                    <button
+                      type="button"
+                      className="mini-btn"
+                      onClick={() => {
+                        const opened = downloadSnapshotAsPdf(snap);
+                        onNotify(
+                          opened
+                            ? 'Print dialog opened — choose "Save as PDF"'
+                            : 'Pop-up blocked — downloaded printable HTML report'
+                        );
+                      }}
+                      style={{ color: 'var(--primary)' }}
+                    >
+                      <FileDown size={13} />
+                      PDF
+                    </button>
                     <button
                       type="button"
                       className="mini-btn"
