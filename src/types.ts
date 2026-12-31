@@ -59,7 +59,8 @@ export type AppTab =
   | 'assessment'
   | 'missing'
   | 'priority'
-  | 'progress';
+  | 'progress'
+  | 'saved';
 
 export interface UploadedDocument {
   id: string;
@@ -69,6 +70,27 @@ export interface UploadedDocument {
   extension: 'PDF' | 'JPG' | 'PNG';
   category: string;
   uploadedAt: string;
+}
+
+export interface SavedChecklistSnapshot {
+  id: string;
+  sourceChecklistId: string;
+  title: string;
+  category: DocumentCategory;
+  sourceLanguage: string;
+  targetLanguage: string;
+  completedCount: number;
+  pendingCount: number;
+  missingCount: number;
+  totalCount: number;
+  percent: number;
+  savedAt: string;
+  items: {
+    id: string;
+    title: string;
+    phase: ChecklistPhase;
+    status: ChecklistItemStatus;
+  }[];
 }
 export type ThemeMode = 'light' | 'dark';
 export type AuthMode = 'login' | 'register';

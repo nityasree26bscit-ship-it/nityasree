@@ -15,6 +15,7 @@ import {
   ChecklistItemStatus,
   ChecklistPhase,
   DocumentChecklist,
+  SavedChecklistSnapshot,
   ThemeMode,
   UploadedDocument,
   UserProfile,
@@ -22,15 +23,18 @@ import {
 import { getSeedChecklists } from './data/templates';
 import {
   clearCurrentUser,
+  createSnapshotFromChecklist,
   loadChecklists,
   loadCurrentUser,
   loadHasSeenWelcome,
   loadPreferredLanguage,
+  loadSavedSnapshots,
   loadTheme,
   loadUploadedDocs,
   saveChecklists,
   saveHasSeenWelcome,
   savePreferredLanguage,
+  saveSnapshots,
   saveTheme,
   saveUploadedDocs,
 } from './utils/storage';
@@ -47,6 +51,7 @@ import { AssessmentScreen } from './components/AssessmentScreen';
 import { MissingActionsScreen } from './components/MissingActionsScreen';
 import { PriorityChecklistScreen } from './components/PriorityChecklistScreen';
 import { ProgressScreen } from './components/ProgressScreen';
+import { SavedChecklistsScreen } from './components/SavedChecklistsScreen';
 import { SettingsScreen } from './components/SettingsScreen';
 
 export default function App() {
@@ -55,6 +60,9 @@ export default function App() {
   );
   const [uploadedDocs, setUploadedDocs] = useState<UploadedDocument[]>(() =>
     loadUploadedDocs()
+  );
+  const [savedSnapshots, setSavedSnapshots] = useState<SavedChecklistSnapshot[]>(
+    () => loadSavedSnapshots()
   );
   const [activeTab, setActiveTab] = useState<AppTab>('home');
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -76,6 +84,10 @@ export default function App() {
   useEffect(() => {
     saveUploadedDocs(uploadedDocs);
   }, [uploadedDocs]);
+
+  useEffect(() => {
+    saveSnapshots(savedSnapshots);
+  }, [savedSnapshots]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -281,6 +293,18 @@ export default function App() {
     notify('Uploaded files cleared');
   };
 
+  const handleSaveSnapshot = () => {
+    if (!selectedChecklist) return;
+    const snap = createSnapshotFromChecklist(selectedChecklist);
+    setSavedSnapshots((prev) => [snap, ...prev]);
+    notify('Checklist saved');
+  };
+
+  const handleDeleteSnapshot = (id: string) => {
+    setSavedSnapshots((prev) => prev.filter((s) => s.id !== id));
+    notify('Saved checklist deleted');
+  };
+
   const isDetail = Boolean(selectedChecklist);
 
   if (showWelcome) {
@@ -354,6 +378,7 @@ export default function App() {
             onUpdateNote={handleUpdateNote}
             onAddItem={handleAddItem}
             onDeleteItem={handleDeleteItem}
+            onSaveSnapshot={handleSaveSnapshot}
             onResetChecklist={handleResetChecklist}
             onDeleteChecklist={handleDeleteChecklist}
             onNotify={notify}
@@ -363,6 +388,7 @@ export default function App() {
             user={user}
             checklists={checklists}
             preferredLanguage={preferredLanguage}
+            savedCount={savedSnapshots.length}
             mode="dashboard"
             onOpenChecklist={(id) => setSelectedId(id)}
             onNavigate={(tab) => setActiveTab(tab)}
@@ -372,6 +398,7 @@ export default function App() {
             user={user}
             checklists={checklists}
             preferredLanguage={preferredLanguage}
+            savedCount={savedSnapshots.length}
             mode="checklist"
             onOpenChecklist={(id) => setSelectedId(id)}
             onNavigate={(tab) => setActiveTab(tab)}
@@ -419,6 +446,20 @@ export default function App() {
           <ProgressScreen
             checklists={checklists}
             onOpenChecklist={(id) => setSelectedId(id)}
+          />
+        ) : activeTab === 'saved' ? (
+          <SavedChecklistsScreen
+            snapshots={savedSnapshots}
+            onDeleteSnapshot={handleDeleteSnapshot}
+            onOpenChecklist={(id) => {
+              const exists = checklists.some((c) => c.id === id);
+              if (exists) {
+                setSelectedId(id);
+              } else {
+                notify('Original packet was deleted');
+              }
+            }}
+            onBrowseChecklists={() => setActiveTab('checklist')}
           />
         ) : activeTab === 'guide' ? (
           <GuideScreen />

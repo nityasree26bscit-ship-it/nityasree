@@ -1,4 +1,10 @@
-import { DocumentChecklist, ThemeMode, UploadedDocument, UserProfile } from '../types';
+import {
+  DocumentChecklist,
+  SavedChecklistSnapshot,
+  ThemeMode,
+  UploadedDocument,
+  UserProfile,
+} from '../types';
 import { getSeedChecklists } from '../data/templates';
 
 const CHECKLISTS_KEY = 'transcheck_checklists_v1';
@@ -8,6 +14,7 @@ const USERS_KEY = 'transcheck_users_v1';
 const SESSION_KEY = 'transcheck_session_v1';
 const PREFERRED_LANG_KEY = 'transcheck_preferred_lang_v1';
 const UPLOADED_DOCS_KEY = 'transcheck_uploaded_docs_v1';
+const SAVED_SNAPSHOTS_KEY = 'transcheck_saved_snapshots_v1';
 
 interface StoredUser extends UserProfile {
   password: string;
@@ -115,6 +122,57 @@ export function formatFileSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+export function loadSavedSnapshots(): SavedChecklistSnapshot[] {
+  try {
+    const raw = localStorage.getItem(SAVED_SNAPSHOTS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as SavedChecklistSnapshot[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveSnapshots(snapshots: SavedChecklistSnapshot[]): void {
+  try {
+    localStorage.setItem(SAVED_SNAPSHOTS_KEY, JSON.stringify(snapshots));
+  } catch {
+    // Ignore
+  }
+}
+
+export function createSnapshotFromChecklist(
+  checklist: DocumentChecklist
+): SavedChecklistSnapshot {
+  const stats = getChecklistStats(checklist);
+  return {
+    id: `snap_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    sourceChecklistId: checklist.id,
+    title: checklist.title,
+    category: checklist.category,
+    sourceLanguage: checklist.sourceLanguage,
+    targetLanguage: checklist.targetLanguage,
+    completedCount: stats.completed,
+    pendingCount: stats.pending,
+    missingCount: stats.missing,
+    totalCount: stats.total,
+    percent: stats.percent,
+    savedAt: new Date().toLocaleString([], {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    }),
+    items: checklist.items.map((item) => ({
+      id: item.id,
+      title: item.title,
+      phase: item.phase,
+      status: getItemStatus(item),
+    })),
+  };
 }
 
 function loadUsers(): StoredUser[] {

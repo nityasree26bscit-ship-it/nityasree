@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
+  BookmarkCheck,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -26,6 +27,7 @@ interface ChecklistDetailScreenProps {
   onUpdateNote: (itemId: string, note: string) => void;
   onAddItem: (phase: ChecklistPhase, title: string, required: boolean) => void;
   onDeleteItem: (itemId: string) => void;
+  onSaveSnapshot: () => void;
   onResetChecklist: () => void;
   onDeleteChecklist: () => void;
   onNotify: (message: string) => void;
@@ -40,6 +42,7 @@ export function ChecklistDetailScreen({
   onUpdateNote,
   onAddItem,
   onDeleteItem,
+  onSaveSnapshot,
   onResetChecklist,
   onDeleteChecklist,
   onNotify,
@@ -200,7 +203,15 @@ export function ChecklistDetailScreen({
         <div className="btn-row" style={{ marginTop: 12 }}>
           <button type="button" className="btn btn-secondary" onClick={handleCopySummary}>
             <ClipboardCopy size={16} />
-            Copy Summary
+            Copy
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={onSaveSnapshot}
+          >
+            <BookmarkCheck size={16} />
+            Save Checklist
           </button>
           <button
             type="button"
@@ -208,7 +219,7 @@ export function ChecklistDetailScreen({
             onClick={() => setShowAddForm((v) => !v)}
           >
             <Plus size={16} />
-            Add Item
+            Add
           </button>
         </div>
       </section>

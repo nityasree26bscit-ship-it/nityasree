@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   ArrowRight,
   BookOpen,
+  BookmarkCheck,
   Calendar,
   CheckCircle2,
   ClipboardCheck,
@@ -25,6 +26,7 @@ interface HomeScreenProps {
   user: UserProfile;
   checklists: DocumentChecklist[];
   preferredLanguage: string;
+  savedCount: number;
   mode?: 'dashboard' | 'checklist';
   onOpenChecklist: (id: string) => void;
   onNavigate: (tab: AppTab) => void;
@@ -36,6 +38,7 @@ export function HomeScreen({
   user,
   checklists,
   preferredLanguage,
+  savedCount,
   mode = 'dashboard',
   onOpenChecklist,
   onNavigate,
@@ -350,6 +353,30 @@ export function HomeScreen({
                       overall.highPriorityCount === 1 ? '' : 's'
                     } to do first`
                   : 'High, Medium & Low follow-up list'}
+              </span>
+            </div>
+            <ArrowRight size={16} color="var(--primary)" />
+          </button>
+
+          <button
+            type="button"
+            className="req-banner-link"
+            onClick={() => onNavigate('saved')}
+          >
+            <div
+              className="req-banner-icon"
+              style={{ background: '#0f4c81' }}
+            >
+              <BookmarkCheck size={18} />
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <span className="req-banner-title">Saved Checklists</span>
+              <span className="req-banner-sub">
+                {savedCount > 0
+                  ? `${savedCount} saved checklist${
+                      savedCount === 1 ? '' : 's'
+                    } ready to view`
+                  : 'Save completed or pending checklists'}
               </span>
             </div>
             <ArrowRight size={16} color="var(--primary)" />
