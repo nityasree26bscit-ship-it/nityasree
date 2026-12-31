@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   ArrowRight,
+  BookOpen,
   Calendar,
   CheckCircle2,
   ClipboardList,
@@ -197,6 +198,22 @@ export function HomeScreen({
               </span>
             </button>
           </div>
+          <button
+            type="button"
+            className="req-banner-link"
+            onClick={() => onNavigate('guide')}
+          >
+            <div className="req-banner-icon">
+              <BookOpen size={18} />
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <span className="req-banner-title">Translation Requirements</span>
+              <span className="req-banner-sub">
+                Certified translation, verification &amp; apostille rules
+              </span>
+            </div>
+            <ArrowRight size={16} color="var(--primary)" />
+          </button>
         </section>
       )}
 
