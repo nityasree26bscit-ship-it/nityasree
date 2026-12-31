@@ -7,6 +7,7 @@ import {
   ClipboardList,
   FileText,
   FolderOpen,
+  Globe2,
   Plus,
   Search,
   User,
@@ -18,6 +19,7 @@ import { getChecklistStats } from '../utils/storage';
 interface HomeScreenProps {
   user: UserProfile;
   checklists: DocumentChecklist[];
+  preferredLanguage: string;
   mode?: 'dashboard' | 'checklist';
   onOpenChecklist: (id: string) => void;
   onNavigate: (tab: AppTab) => void;
@@ -28,6 +30,7 @@ type StatusFilter = 'All' | 'In Progress' | 'Ready';
 export function HomeScreen({
   user,
   checklists,
+  preferredLanguage,
   mode = 'dashboard',
   onOpenChecklist,
   onNavigate,
@@ -169,28 +172,28 @@ export function HomeScreen({
             <button
               type="button"
               className="service-card"
-              onClick={() => onNavigate('guide')}
+              onClick={() => onNavigate('language')}
             >
               <div className="service-icon service-icon-sky">
-                <BookOpen size={20} />
+                <Globe2 size={20} />
               </div>
-              <span className="service-title">Translation Guide</span>
+              <span className="service-title">Languages</span>
               <span className="service-sub">
-                Certified &amp; apostille tips
+                {preferredLanguage} selected
               </span>
             </button>
 
             <button
               type="button"
               className="service-card"
-              onClick={() => onNavigate('profile')}
+              onClick={() => onNavigate('guide')}
             >
               <div className="service-icon service-icon-slate">
-                <User size={20} />
+                <BookOpen size={20} />
               </div>
-              <span className="service-title">Profile</span>
+              <span className="service-title">Translation Guide</span>
               <span className="service-sub">
-                Account &amp; backup
+                Certified &amp; apostille tips
               </span>
             </button>
           </div>

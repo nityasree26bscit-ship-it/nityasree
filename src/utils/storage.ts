@@ -6,6 +6,7 @@ const THEME_KEY = 'transcheck_theme_v1';
 const WELCOME_KEY = 'transcheck_welcome_seen_v1';
 const USERS_KEY = 'transcheck_users_v1';
 const SESSION_KEY = 'transcheck_session_v1';
+const PREFERRED_LANG_KEY = 'transcheck_preferred_lang_v1';
 
 interface StoredUser extends UserProfile {
   password: string;
@@ -69,6 +70,22 @@ export function loadHasSeenWelcome(): boolean {
 export function saveHasSeenWelcome(seen: boolean): void {
   try {
     localStorage.setItem(WELCOME_KEY, seen ? 'true' : 'false');
+  } catch {
+    // Ignore
+  }
+}
+
+export function loadPreferredLanguage(): string {
+  try {
+    return localStorage.getItem(PREFERRED_LANG_KEY) || 'English';
+  } catch {
+    return 'English';
+  }
+}
+
+export function savePreferredLanguage(language: string): void {
+  try {
+    localStorage.setItem(PREFERRED_LANG_KEY, language);
   } catch {
     // Ignore
   }

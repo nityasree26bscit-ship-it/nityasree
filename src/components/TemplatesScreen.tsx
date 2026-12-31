@@ -16,6 +16,7 @@ import {
 } from '../data/templates';
 
 interface TemplatesScreenProps {
+  defaultTargetLanguage?: string;
   onCreateChecklist: (checklist: DocumentChecklist) => void;
 }
 
@@ -36,11 +37,16 @@ function getCategoryIcon(category: DocumentCategory) {
   }
 }
 
-export function TemplatesScreen({ onCreateChecklist }: TemplatesScreenProps) {
+export function TemplatesScreen({
+  defaultTargetLanguage = 'English',
+  onCreateChecklist,
+}: TemplatesScreenProps) {
   const [selected, setSelected] = useState<DocumentTemplate | null>(null);
   const [title, setTitle] = useState('');
   const [sourceLanguage, setSourceLanguage] = useState('Tamil');
-  const [targetLanguage, setTargetLanguage] = useState('English');
+  const [targetLanguage, setTargetLanguage] = useState(
+    LANGUAGES.includes(defaultTargetLanguage) ? defaultTargetLanguage : 'English'
+  );
   const [authority, setAuthority] = useState('');
   const [dueDate, setDueDate] = useState('');
 

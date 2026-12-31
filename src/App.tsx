@@ -16,9 +16,11 @@ import {
   loadChecklists,
   loadCurrentUser,
   loadHasSeenWelcome,
+  loadPreferredLanguage,
   loadTheme,
   saveChecklists,
   saveHasSeenWelcome,
+  savePreferredLanguage,
   saveTheme,
 } from './utils/storage';
 import { WelcomeScreen } from './components/WelcomeScreen';
@@ -27,6 +29,7 @@ import { HomeScreen } from './components/HomeScreen';
 import { ChecklistDetailScreen } from './components/ChecklistDetailScreen';
 import { TemplatesScreen } from './components/TemplatesScreen';
 import { GuideScreen } from './components/GuideScreen';
+import { LanguageScreen } from './components/LanguageScreen';
 import { SettingsScreen } from './components/SettingsScreen';
 
 export default function App() {
@@ -36,6 +39,9 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<AppTab>('home');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [theme, setTheme] = useState<ThemeMode>(() => loadTheme());
+  const [preferredLanguage, setPreferredLanguage] = useState<string>(() =>
+    loadPreferredLanguage()
+  );
   const [user, setUser] = useState<UserProfile | null>(() => loadCurrentUser());
   const [showWelcome, setShowWelcome] = useState<boolean>(
     () => !loadHasSeenWelcome() && !loadCurrentUser()
@@ -189,6 +195,13 @@ export default function App() {
     notify('Signed out');
   };
 
+  const handleSelectLanguage = (language: string) => {
+    setPreferredLanguage(language);
+    savePreferredLanguage(language);
+    notify(`Preferred language set to ${language}`);
+    setActiveTab('home');
+  };
+
   const isDetail = Boolean(selectedChecklist);
 
   if (showWelcome) {
@@ -269,6 +282,7 @@ export default function App() {
           <HomeScreen
             user={user}
             checklists={checklists}
+            preferredLanguage={preferredLanguage}
             mode="dashboard"
             onOpenChecklist={(id) => setSelectedId(id)}
             onNavigate={(tab) => setActiveTab(tab)}
@@ -277,12 +291,21 @@ export default function App() {
           <HomeScreen
             user={user}
             checklists={checklists}
+            preferredLanguage={preferredLanguage}
             mode="checklist"
             onOpenChecklist={(id) => setSelectedId(id)}
             onNavigate={(tab) => setActiveTab(tab)}
           />
         ) : activeTab === 'documents' ? (
-          <TemplatesScreen onCreateChecklist={handleCreateChecklist} />
+          <TemplatesScreen
+            defaultTargetLanguage={preferredLanguage}
+            onCreateChecklist={handleCreateChecklist}
+          />
+        ) : activeTab === 'language' ? (
+          <LanguageScreen
+            selectedLanguage={preferredLanguage}
+            onSelectLanguage={handleSelectLanguage}
+          />
         ) : activeTab === 'guide' ? (
           <GuideScreen />
         ) : (
@@ -291,6 +314,8 @@ export default function App() {
             onToggleTheme={toggleTheme}
             checklists={checklists}
             user={user}
+            preferredLanguage={preferredLanguage}
+            onOpenLanguage={() => setActiveTab('language')}
             onResetSampleData={handleResetSampleData}
             onShowWelcome={handleShowWelcome}
             onSignOut={handleSignOut}

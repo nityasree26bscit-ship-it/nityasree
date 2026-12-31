@@ -1,4 +1,4 @@
-import { Download, LogOut, Moon, RotateCcw, Shield, Sparkles, Sun, User } from 'lucide-react';
+import { Download, Globe2, LogOut, Moon, RotateCcw, Shield, Sparkles, Sun, User } from 'lucide-react';
 import { DocumentChecklist, ThemeMode, UserProfile } from '../types';
 
 interface SettingsScreenProps {
@@ -6,6 +6,8 @@ interface SettingsScreenProps {
   onToggleTheme: () => void;
   checklists: DocumentChecklist[];
   user: UserProfile;
+  preferredLanguage: string;
+  onOpenLanguage: () => void;
   onResetSampleData: () => void;
   onShowWelcome: () => void;
   onSignOut: () => void;
@@ -17,6 +19,8 @@ export function SettingsScreen({
   onToggleTheme,
   checklists,
   user,
+  preferredLanguage,
+  onOpenLanguage,
   onResetSampleData,
   onShowWelcome,
   onSignOut,
@@ -64,6 +68,19 @@ export function SettingsScreen({
       </section>
 
       <section className="card" style={{ padding: '4px 15px' }}>
+        <div className="setting-row">
+          <div>
+            <p className="setting-title">Preferred Language</p>
+            <p className="setting-sub">
+              Default target: {preferredLanguage}
+            </p>
+          </div>
+          <button type="button" className="btn btn-secondary" style={{ height: 38 }} onClick={onOpenLanguage}>
+            <Globe2 size={16} />
+            Change
+          </button>
+        </div>
+
         <div className="setting-row">
           <div>
             <p className="setting-title">Appearance</p>

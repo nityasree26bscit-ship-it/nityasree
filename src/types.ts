@@ -44,7 +44,7 @@ export interface DocumentTemplate {
   items: Omit<ChecklistItem, 'id' | 'completed'>[];
 }
 
-export type AppTab = 'home' | 'checklist' | 'documents' | 'profile' | 'guide';
+export type AppTab = 'home' | 'checklist' | 'documents' | 'profile' | 'guide' | 'language';
 export type ThemeMode = 'light' | 'dark';
 export type AuthMode = 'login' | 'register';
 
