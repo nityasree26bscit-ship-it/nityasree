@@ -12,6 +12,8 @@ export type DocumentCategory =
   | 'Medical'
   | 'Custom';
 
+export type ChecklistItemStatus = 'pending' | 'completed' | 'missing';
+
 export interface ChecklistItem {
   id: string;
   title: string;
@@ -19,6 +21,7 @@ export interface ChecklistItem {
   phase: ChecklistPhase;
   required: boolean;
   completed: boolean;
+  status?: ChecklistItemStatus;
   note?: string;
 }
 

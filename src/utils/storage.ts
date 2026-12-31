@@ -188,16 +188,29 @@ export function loginLocalUser(
   return { user: profile };
 }
 
+export function getItemStatus(item: DocumentChecklist['items'][number]) {
+  if (item.status === 'missing') return 'missing';
+  if (item.status === 'completed' || item.completed) return 'completed';
+  return 'pending';
+}
+
 export function getChecklistStats(checklist: DocumentChecklist) {
   const total = checklist.items.length;
-  const completed = checklist.items.filter((i) => i.completed).length;
+  const completed = checklist.items.filter((i) => getItemStatus(i) === 'completed').length;
+  const missing = checklist.items.filter((i) => getItemStatus(i) === 'missing').length;
+  const pending = Math.max(0, total - completed - missing);
   const requiredItems = checklist.items.filter((i) => i.required);
-  const requiredCompleted = requiredItems.filter((i) => i.completed).length;
+  const requiredCompleted = requiredItems.filter(
+    (i) => getItemStatus(i) === 'completed'
+  ).length;
   const percent = total === 0 ? 0 : Math.round((completed / total) * 100);
-  const isReady = total > 0 && requiredCompleted === requiredItems.length;
+  const isReady =
+    total > 0 && requiredCompleted === requiredItems.length && missing === 0;
   return {
     total,
     completed,
+    missing,
+    pending,
     requiredTotal: requiredItems.length,
     requiredCompleted,
     percent,
@@ -213,13 +226,22 @@ export function formatSummaryText(checklist: DocumentChecklist): string {
     `Languages: ${checklist.sourceLanguage} → ${checklist.targetLanguage}`,
     `Authority: ${checklist.authority}`,
     checklist.dueDate ? `Due Date: ${checklist.dueDate}` : null,
-    `Progress: ${stats.completed}/${stats.total} (${stats.percent}%)`,
+    `Progress: ${stats.completed}/${stats.total} (${stats.percent}%) | Missing: ${stats.missing}`,
     '',
-    ...checklist.items.map(
-      (i) => `${i.completed ? '[x]' : '[ ]'} [${i.phase}] ${i.title}${i.required ? ' *' : ''}${i.note ? ` — Note: ${i.note}` : ''}`
-    ),
+    ...checklist.items.map((i) => {
+      const status = getItemStatus(i);
+      const tag =
+        status === 'completed'
+          ? '[COMPLETED]'
+          : status === 'missing'
+          ? '[MISSING]'
+          : '[PENDING]';
+      return `${tag} [${i.phase}] ${i.title}${i.required ? ' *' : ''}${
+        i.note ? ` — Note: ${i.note}` : ''
+      }`;
+    }),
     '',
-    '* Required item',
+    '* Required document',
   ].filter(Boolean);
   return lines.join('\n');
 }

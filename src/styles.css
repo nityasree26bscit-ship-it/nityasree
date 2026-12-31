@@ -1942,3 +1942,97 @@ textarea {
 .elig-check-card:hover {
   border-color: var(--primary);
 }
+
+/* Completed & Missing Document Status Controls */
+.pill-missing {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.status-summary-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.status-summary-pill {
+  border-radius: 10px;
+  padding: 8px 6px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.status-summary-num {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.status-summary-pill.completed {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.status-summary-pill.missing {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.status-summary-pill.pending {
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+
+.item-card.missing {
+  border-color: rgba(185, 28, 28, 0.4);
+  background: color-mix(in srgb, var(--danger-soft) 35%, var(--surface));
+}
+
+.check-btn.missing {
+  background: var(--danger);
+  border-color: var(--danger);
+}
+
+.status-btn-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-pill-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.status-pill-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.status-pill-btn.active-completed {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.status-pill-btn.active-missing {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+}

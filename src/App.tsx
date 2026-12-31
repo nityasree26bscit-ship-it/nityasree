@@ -9,7 +9,7 @@ import {
   Sun,
   User,
 } from 'lucide-react';
-import { AppTab, AuthMode, ChecklistPhase, DocumentChecklist, ThemeMode, UserProfile } from './types';
+import { AppTab, AuthMode, ChecklistItemStatus, ChecklistPhase, DocumentChecklist, ThemeMode, UserProfile } from './types';
 import { getSeedChecklists } from './data/templates';
 import {
   clearCurrentUser,
@@ -87,10 +87,39 @@ export default function App() {
     if (!selectedId) return;
     updateChecklist(selectedId, (c) => ({
       ...c,
+      items: c.items.map((item) => {
+        if (item.id !== itemId) return item;
+        const nextCompleted = !item.completed;
+        return {
+          ...item,
+          completed: nextCompleted,
+          status: nextCompleted ? 'completed' : 'pending',
+        };
+      }),
+    }));
+  };
+
+  const handleSetItemStatus = (itemId: string, status: ChecklistItemStatus) => {
+    if (!selectedId) return;
+    updateChecklist(selectedId, (c) => ({
+      ...c,
       items: c.items.map((item) =>
-        item.id === itemId ? { ...item, completed: !item.completed } : item
+        item.id === itemId
+          ? {
+              ...item,
+              completed: status === 'completed',
+              status,
+            }
+          : item
       ),
     }));
+    notify(
+      status === 'missing'
+        ? 'Marked as missing'
+        : status === 'completed'
+        ? 'Marked as completed'
+        : 'Marked as pending'
+    );
   };
 
   const handleUpdateNote = (itemId: string, note: string) => {
@@ -137,7 +166,7 @@ export default function App() {
     if (!selectedId) return;
     updateChecklist(selectedId, (c) => ({
       ...c,
-      items: c.items.map((item) => ({ ...item, completed: false })),
+      items: c.items.map((item) => ({ ...item, completed: false, status: 'pending' })),
     }));
     notify('Checklist reset');
   };
@@ -272,6 +301,7 @@ export default function App() {
           <ChecklistDetailScreen
             checklist={selectedChecklist}
             onToggleItem={handleToggleItem}
+            onSetItemStatus={handleSetItemStatus}
             onUpdateNote={handleUpdateNote}
             onAddItem={handleAddItem}
             onDeleteItem={handleDeleteItem}

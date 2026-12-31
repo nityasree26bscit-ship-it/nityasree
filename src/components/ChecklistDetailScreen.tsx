@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowRight,
   Check,
   CheckCircle2,
@@ -12,15 +13,16 @@ import {
   RotateCcw,
   Trash2,
 } from 'lucide-react';
-import { ChecklistPhase, DocumentChecklist } from '../types';
+import { ChecklistItemStatus, ChecklistPhase, DocumentChecklist } from '../types';
 import { PHASES } from '../data/templates';
 import { getDocumentInfoByCategory } from '../data/documentInfo';
-import { formatSummaryText, getChecklistStats } from '../utils/storage';
+import { formatSummaryText, getChecklistStats, getItemStatus } from '../utils/storage';
 import { DocumentInfoCard } from './DocumentInfoCard';
 
 interface ChecklistDetailScreenProps {
   checklist: DocumentChecklist;
   onToggleItem: (itemId: string) => void;
+  onSetItemStatus: (itemId: string, status: ChecklistItemStatus) => void;
   onUpdateNote: (itemId: string, note: string) => void;
   onAddItem: (phase: ChecklistPhase, title: string, required: boolean) => void;
   onDeleteItem: (itemId: string) => void;
@@ -29,11 +31,12 @@ interface ChecklistDetailScreenProps {
   onNotify: (message: string) => void;
 }
 
-type ItemFilter = 'All' | 'Pending' | 'Done';
+type ItemFilter = 'All' | 'Completed' | 'Missing' | 'Pending';
 
 export function ChecklistDetailScreen({
   checklist,
   onToggleItem,
+  onSetItemStatus,
   onUpdateNote,
   onAddItem,
   onDeleteItem,
@@ -60,14 +63,16 @@ export function ChecklistDetailScreen({
     return PHASES.map((phase) => {
       const allInPhase = checklist.items.filter((i) => i.phase === phase);
       const visible = allInPhase.filter((i) => {
-        if (filter === 'Pending') return !i.completed;
-        if (filter === 'Done') return i.completed;
+        const status = getItemStatus(i);
+        if (filter === 'Completed') return status === 'completed';
+        if (filter === 'Missing') return status === 'missing';
+        if (filter === 'Pending') return status === 'pending';
         return true;
       });
       return {
         phase,
         total: allInPhase.length,
-        done: allInPhase.filter((i) => i.completed).length,
+        done: allInPhase.filter((i) => getItemStatus(i) === 'completed').length,
         items: visible,
       };
     }).filter((g) => g.items.length > 0);
@@ -110,16 +115,35 @@ export function ChecklistDetailScreen({
       <section className="card">
         <div className="card-top">
           <div>
-            <span className={`pill ${stats.isReady ? 'pill-ready' : 'pill-progress'}`}>
+            <span
+              className={`pill ${
+                stats.isReady
+                  ? 'pill-ready'
+                  : stats.missing > 0
+                  ? 'pill-missing'
+                  : 'pill-progress'
+              }`}
+            >
               {stats.isReady && <CheckCircle2 size={11} />}
-              {stats.isReady ? 'Ready to Submit' : `${stats.requiredCompleted}/${stats.requiredTotal} required done`}
+              {stats.missing > 0 && <AlertTriangle size={11} />}
+              {stats.isReady
+                ? 'Ready to Submit'
+                : stats.missing > 0
+                ? `${stats.missing} missing`
+                : `${stats.requiredCompleted}/${stats.requiredTotal} required done`}
             </span>
             <h2 className="card-title" style={{ fontSize: 18, marginTop: 8 }}>
               {checklist.title}
             </h2>
           </div>
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: 22, fontWeight: 700, color: stats.isReady ? 'var(--accent)' : 'var(--primary)' }}>
+            <div
+              style={{
+                fontSize: 22,
+                fontWeight: 700,
+                color: stats.isReady ? 'var(--accent)' : 'var(--primary)',
+              }}
+            >
               {stats.percent}%
             </div>
             <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
@@ -133,6 +157,21 @@ export function ChecklistDetailScreen({
             className={`progress-fill ${stats.isReady ? 'ready' : ''}`}
             style={{ width: `${stats.percent}%` }}
           />
+        </div>
+
+        <div className="status-summary-row">
+          <div className="status-summary-pill completed">
+            <span className="status-summary-num">{stats.completed}</span>
+            <span>Completed</span>
+          </div>
+          <div className="status-summary-pill missing">
+            <span className="status-summary-num">{stats.missing}</span>
+            <span>Missing</span>
+          </div>
+          <div className="status-summary-pill pending">
+            <span className="status-summary-num">{stats.pending}</span>
+            <span>Pending</span>
+          </div>
         </div>
 
         <div className="detail-meta-grid">
@@ -176,9 +215,9 @@ export function ChecklistDetailScreen({
 
       {showAddForm && (
         <form className="card form-stack" onSubmit={handleSaveNewItem}>
-          <h3 className="section-title">Add Custom Check</h3>
+          <h3 className="section-title">Add Required Document</h3>
           <div className="field">
-            <label htmlFor="new-item-title">Check title</label>
+            <label htmlFor="new-item-title">Document / check title</label>
             <input
               id="new-item-title"
               className="input"
@@ -247,15 +286,18 @@ export function ChecklistDetailScreen({
 
       {showDocInfo && <DocumentInfoCard info={docInfo} />}
 
-      <div className="chip-row">
-        {(['All', 'Pending', 'Done'] as ItemFilter[]).map((item) => (
+      <div className="chip-row" role="tablist" aria-label="Filter checklist status">
+        {(['All', 'Completed', 'Missing', 'Pending'] as ItemFilter[]).map((item) => (
           <button
             key={item}
             type="button"
+            role="tab"
+            aria-selected={filter === item}
             className={`chip ${filter === item ? 'active' : ''}`}
             onClick={() => setFilter(item)}
           >
             {item}
+            {item === 'Missing' && stats.missing > 0 ? ` (${stats.missing})` : ''}
           </button>
         ))}
       </div>
@@ -263,8 +305,8 @@ export function ChecklistDetailScreen({
       {grouped.length === 0 ? (
         <div className="card empty-state">
           <CheckCircle2 size={26} />
-          <h3>Nothing here</h3>
-          <p>Switch the filter to see all checklist steps.</p>
+          <h3>No {filter.toLowerCase()} documents</h3>
+          <p>Switch the filter above to see all required checklist items.</p>
         </div>
       ) : (
         grouped.map((group) => (
@@ -276,85 +318,119 @@ export function ChecklistDetailScreen({
               </span>
             </div>
 
-            {group.items.map((item) => (
-              <div
-                key={item.id}
-                className={`item-card ${item.completed ? 'completed' : ''}`}
-              >
-                <div className="item-row">
-                  <button
-                    type="button"
-                    className={`check-btn ${item.completed ? 'checked' : ''}`}
-                    onClick={() => onToggleItem(item.id)}
-                    aria-label={item.completed ? `Mark ${item.title} incomplete` : `Mark ${item.title} complete`}
-                  >
-                    {item.completed && <Check size={14} strokeWidth={3} />}
-                  </button>
-                  <div className="item-body" onClick={() => onToggleItem(item.id)}>
-                    <p className="item-title">{item.title}</p>
-                    {item.description && (
-                      <p className="item-desc">{item.description}</p>
-                    )}
-                    {item.note && editingNoteId !== item.id && (
-                      <p className="item-note-preview">Note: {item.note}</p>
-                    )}
-                  </div>
-                </div>
+            {group.items.map((item) => {
+              const status = getItemStatus(item);
+              const isCompleted = status === 'completed';
+              const isMissing = status === 'missing';
 
-                {editingNoteId === item.id && (
-                  <div className="form-stack" style={{ paddingLeft: 35 }}>
-                    <textarea
-                      className="textarea"
-                      value={noteDraft}
-                      onChange={(e) => setNoteDraft(e.target.value)}
-                      placeholder="Add translator reference, receipt ID, or reminder..."
-                    />
-                    <div className="btn-row">
+              return (
+                <div
+                  key={item.id}
+                  className={`item-card ${isCompleted ? 'completed' : ''} ${
+                    isMissing ? 'missing' : ''
+                  }`}
+                >
+                  <div className="item-row">
+                    <button
+                      type="button"
+                      className={`check-btn ${isCompleted ? 'checked' : ''} ${
+                        isMissing ? 'missing' : ''
+                      }`}
+                      onClick={() => onToggleItem(item.id)}
+                      aria-label={
+                        isCompleted
+                          ? `Mark ${item.title} incomplete`
+                          : `Mark ${item.title} complete`
+                      }
+                    >
+                      {isCompleted && <Check size={14} strokeWidth={3} />}
+                      {isMissing && <AlertTriangle size={13} strokeWidth={2.5} />}
+                    </button>
+                    <div className="item-body" onClick={() => onToggleItem(item.id)}>
+                      <p className="item-title">{item.title}</p>
+                      {item.description && (
+                        <p className="item-desc">{item.description}</p>
+                      )}
+                      {item.note && editingNoteId !== item.id && (
+                        <p className="item-note-preview">Note: {item.note}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  {editingNoteId === item.id && (
+                    <div className="form-stack" style={{ paddingLeft: 35 }}>
+                      <textarea
+                        className="textarea"
+                        value={noteDraft}
+                        onChange={(e) => setNoteDraft(e.target.value)}
+                        placeholder="Add translator reference, receipt ID, or reminder..."
+                      />
+                      <div className="btn-row">
+                        <button
+                          type="button"
+                          className="btn btn-secondary"
+                          style={{ height: 36 }}
+                          onClick={() => setEditingNoteId(null)}
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          style={{ height: 36 }}
+                          onClick={() => saveNote(item.id)}
+                        >
+                          Save Note
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="item-actions" style={{ flexWrap: 'wrap', gap: 6 }}>
+                    <div className="status-btn-group">
                       <button
                         type="button"
-                        className="btn btn-secondary"
-                        style={{ height: 36 }}
-                        onClick={() => setEditingNoteId(null)}
+                        className={`status-pill-btn ${isCompleted ? 'active-completed' : ''}`}
+                        onClick={() =>
+                          onSetItemStatus(item.id, isCompleted ? 'pending' : 'completed')
+                        }
                       >
-                        Cancel
+                        <Check size={12} />
+                        Completed
                       </button>
                       <button
                         type="button"
-                        className="btn btn-primary"
-                        style={{ height: 36 }}
-                        onClick={() => saveNote(item.id)}
+                        className={`status-pill-btn ${isMissing ? 'active-missing' : ''}`}
+                        onClick={() =>
+                          onSetItemStatus(item.id, isMissing ? 'pending' : 'missing')
+                        }
                       >
-                        Save Note
+                        <AlertTriangle size={12} />
+                        Missing
+                      </button>
+                    </div>
+                    <div style={{ display: 'flex', gap: 4 }}>
+                      <button
+                        type="button"
+                        className="mini-btn"
+                        onClick={() => startNote(item.id, item.note)}
+                      >
+                        <MessageSquare size={13} />
+                        {item.note ? 'Edit note' : 'Note'}
+                      </button>
+                      <button
+                        type="button"
+                        className="mini-btn danger"
+                        onClick={() => onDeleteItem(item.id)}
+                        aria-label={`Delete ${item.title}`}
+                      >
+                        <Trash2 size={13} />
                       </button>
                     </div>
                   </div>
-                )}
-
-                <div className="item-actions">
-                  <span className={`pill ${item.required ? 'pill-neutral' : 'pill-neutral'}`} style={{ opacity: item.required ? 1 : 0.72 }}>
-                    {item.required ? 'Required' : 'Optional'}
-                  </span>
-                  <div style={{ display: 'flex', gap: 4 }}>
-                    <button
-                      type="button"
-                      className="mini-btn"
-                      onClick={() => startNote(item.id, item.note)}
-                    >
-                      <MessageSquare size={13} />
-                      {item.note ? 'Edit note' : 'Note'}
-                    </button>
-                    <button
-                      type="button"
-                      className="mini-btn danger"
-                      onClick={() => onDeleteItem(item.id)}
-                      aria-label={`Delete ${item.title}`}
-                    >
-                      <Trash2 size={13} />
-                    </button>
-                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </section>
         ))
       )}
