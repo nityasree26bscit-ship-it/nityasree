@@ -61,7 +61,8 @@ export type AppTab =
   | 'priority'
   | 'progress'
   | 'saved'
-  | 'services';
+  | 'services'
+  | 'process';
 
 export interface UploadedDocument {
   id: string;

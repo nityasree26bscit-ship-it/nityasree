@@ -14,6 +14,7 @@ import {
   FolderOpen,
   Globe2,
   Plus,
+  Route,
   Search,
   ShieldCheck,
   UploadCloud,
@@ -398,6 +399,26 @@ export function HomeScreen({
               <span className="req-banner-title">Service Information</span>
               <span className="req-banner-sub">
                 Translation services &amp; step-by-step procedures
+              </span>
+            </div>
+            <ArrowRight size={16} color="var(--primary)" />
+          </button>
+
+          <button
+            type="button"
+            className="req-banner-link"
+            onClick={() => onNavigate('process')}
+          >
+            <div
+              className="req-banner-icon"
+              style={{ background: '#1e40af' }}
+            >
+              <Route size={18} />
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <span className="req-banner-title">Process Guide</span>
+              <span className="req-banner-sub">
+                6 simple steps from start to final submission
               </span>
             </div>
             <ArrowRight size={16} color="var(--primary)" />
