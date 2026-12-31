@@ -64,7 +64,8 @@ export type AppTab =
   | 'services'
   | 'process'
   | 'notifications'
-  | 'help';
+  | 'help'
+  | 'settings';
 
 export interface UploadedDocument {
   id: string;
@@ -103,4 +104,12 @@ export interface UserProfile {
   name: string;
   email: string;
   createdAt: string;
+}
+
+export interface AppPreferences {
+  notifyPending: boolean;
+  notifyDeadlines: boolean;
+  notifyMissing: boolean;
+  localOnlyPrivacy: boolean;
+  autoBackupReminder: boolean;
 }

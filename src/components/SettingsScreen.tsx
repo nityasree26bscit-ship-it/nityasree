@@ -11,6 +11,7 @@ import {
   Moon,
   Pencil,
   RotateCcw,
+  Settings,
   Shield,
   Sparkles,
   Sun,
@@ -35,6 +36,7 @@ interface SettingsScreenProps {
   onOpenLanguage: () => void;
   onOpenSaved: () => void;
   onOpenHelp: () => void;
+  onOpenSettings: () => void;
   onResetSampleData: () => void;
   onShowWelcome: () => void;
   onSignOut: () => void;
@@ -52,6 +54,7 @@ export function SettingsScreen({
   onOpenLanguage,
   onOpenSaved,
   onOpenHelp,
+  onOpenSettings,
   onResetSampleData,
   onShowWelcome,
   onSignOut,
@@ -272,6 +275,19 @@ export function SettingsScreen({
       </div>
 
       <section className="card" style={{ padding: '4px 15px' }}>
+        <div className="setting-row">
+          <div>
+            <p className="setting-title">App Settings</p>
+            <p className="setting-sub">
+              Language, notifications, privacy &amp; account
+            </p>
+          </div>
+          <button type="button" className="btn btn-secondary" style={{ height: 38 }} onClick={onOpenSettings}>
+            <Settings size={16} />
+            Open
+          </button>
+        </div>
+
         <div className="setting-row">
           <div>
             <p className="setting-title">Preferred Language</p>

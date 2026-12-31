@@ -1,4 +1,5 @@
 import {
+  AppPreferences,
   DocumentChecklist,
   SavedChecklistSnapshot,
   ThemeMode,
@@ -15,6 +16,33 @@ const SESSION_KEY = 'transcheck_session_v1';
 const PREFERRED_LANG_KEY = 'transcheck_preferred_lang_v1';
 const UPLOADED_DOCS_KEY = 'transcheck_uploaded_docs_v1';
 const SAVED_SNAPSHOTS_KEY = 'transcheck_saved_snapshots_v1';
+const PREFS_KEY = 'transcheck_prefs_v1';
+
+export const DEFAULT_PREFS: AppPreferences = {
+  notifyPending: true,
+  notifyDeadlines: true,
+  notifyMissing: true,
+  localOnlyPrivacy: true,
+  autoBackupReminder: false,
+};
+
+export function loadAppPreferences(): AppPreferences {
+  try {
+    const raw = localStorage.getItem(PREFS_KEY);
+    if (!raw) return DEFAULT_PREFS;
+    return { ...DEFAULT_PREFS, ...(JSON.parse(raw) as Partial<AppPreferences>) };
+  } catch {
+    return DEFAULT_PREFS;
+  }
+}
+
+export function saveAppPreferences(prefs: AppPreferences): void {
+  try {
+    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+  } catch {
+    // Ignore
+  }
+}
 
 interface StoredUser extends UserProfile {
   password: string;

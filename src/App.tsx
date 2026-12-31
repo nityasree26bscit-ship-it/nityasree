@@ -11,6 +11,7 @@ import {
   User,
 } from 'lucide-react';
 import {
+  AppPreferences,
   AppTab,
   AuthMode,
   ChecklistItemStatus,
@@ -25,6 +26,7 @@ import { getSeedChecklists } from './data/templates';
 import {
   clearCurrentUser,
   createSnapshotFromChecklist,
+  loadAppPreferences,
   loadChecklists,
   loadCurrentUser,
   loadHasSeenWelcome,
@@ -32,6 +34,7 @@ import {
   loadSavedSnapshots,
   loadTheme,
   loadUploadedDocs,
+  saveAppPreferences,
   saveChecklists,
   saveHasSeenWelcome,
   savePreferredLanguage,
@@ -60,6 +63,7 @@ import {
   buildNotifications,
 } from './components/NotificationsScreen';
 import { HelpSupportScreen } from './components/HelpSupportScreen';
+import { AppSettingsScreen } from './components/AppSettingsScreen';
 import { SettingsScreen } from './components/SettingsScreen';
 
 export default function App() {
@@ -75,6 +79,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<AppTab>('home');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [theme, setTheme] = useState<ThemeMode>(() => loadTheme());
+  const [prefs, setPrefs] = useState<AppPreferences>(() => loadAppPreferences());
   const [preferredLanguage, setPreferredLanguage] = useState<string>(() =>
     loadPreferredLanguage()
   );
@@ -99,6 +104,10 @@ export default function App() {
   }, [savedSnapshots]);
 
   useEffect(() => {
+    saveAppPreferences(prefs);
+  }, [prefs]);
+
+  useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     saveTheme(theme);
   }, [theme]);
@@ -114,10 +123,15 @@ export default function App() {
     [checklists, selectedId]
   );
 
-  const notifications = useMemo(
-    () => buildNotifications(checklists),
-    [checklists]
-  );
+  const notifications = useMemo(() => {
+    const all = buildNotifications(checklists);
+    return all.filter((n) => {
+      if (n.type === 'pending' && !prefs.notifyPending) return false;
+      if (n.type === 'overdue' && !prefs.notifyDeadlines) return false;
+      if (n.type === 'missing' && !prefs.notifyMissing) return false;
+      return true;
+    });
+  }, [checklists, prefs]);
 
   const unreadNotifCount = useMemo(
     () => notifications.filter((n) => !dismissedNotifIds.includes(n.id)).length,
@@ -523,6 +537,18 @@ export default function App() {
           />
         ) : activeTab === 'help' ? (
           <HelpSupportScreen onNotify={notify} />
+        ) : activeTab === 'settings' ? (
+          <AppSettingsScreen
+            user={user}
+            theme={theme}
+            preferredLanguage={preferredLanguage}
+            prefs={prefs}
+            onToggleTheme={toggleTheme}
+            onUpdatePrefs={setPrefs}
+            onNavigate={(tab) => setActiveTab(tab)}
+            onLogout={handleSignOut}
+            onNotify={notify}
+          />
         ) : activeTab === 'guide' ? (
           <GuideScreen />
         ) : (
@@ -537,6 +563,7 @@ export default function App() {
             onOpenLanguage={() => setActiveTab('language')}
             onOpenSaved={() => setActiveTab('saved')}
             onOpenHelp={() => setActiveTab('help')}
+            onOpenSettings={() => setActiveTab('settings')}
             onResetSampleData={handleResetSampleData}
             onShowWelcome={handleShowWelcome}
             onSignOut={handleSignOut}
