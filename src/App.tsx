@@ -44,6 +44,7 @@ import { LanguageScreen } from './components/LanguageScreen';
 import { EligibilityScreen } from './components/EligibilityScreen';
 import { DocumentUploadScreen } from './components/DocumentUploadScreen';
 import { AssessmentScreen } from './components/AssessmentScreen';
+import { MissingActionsScreen } from './components/MissingActionsScreen';
 import { SettingsScreen } from './components/SettingsScreen';
 
 export default function App() {
@@ -252,6 +253,18 @@ export default function App() {
     setActiveTab('home');
   };
 
+  const handleMarkItemDone = (checklistId: string, itemId: string) => {
+    updateChecklist(checklistId, (c) => ({
+      ...c,
+      items: c.items.map((item) =>
+        item.id === itemId
+          ? { ...item, completed: true, status: 'completed' }
+          : item
+      ),
+    }));
+    notify('Action marked complete');
+  };
+
   const handleAddUploadedDocs = (docs: UploadedDocument[]) => {
     setUploadedDocs((prev) => [...docs, ...prev]);
   };
@@ -387,6 +400,12 @@ export default function App() {
             uploadedCount={uploadedDocs.length}
             onNavigate={(tab) => setActiveTab(tab)}
             onNotify={notify}
+          />
+        ) : activeTab === 'missing' ? (
+          <MissingActionsScreen
+            checklists={checklists}
+            onMarkItemDone={handleMarkItemDone}
+            onOpenChecklist={(id) => setSelectedId(id)}
           />
         ) : activeTab === 'guide' ? (
           <GuideScreen />

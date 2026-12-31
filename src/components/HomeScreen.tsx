@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowRight,
   BookOpen,
   Calendar,
@@ -17,7 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { AppTab, DocumentChecklist, UserProfile } from '../types';
-import { getChecklistStats } from '../utils/storage';
+import { getChecklistStats, getItemStatus } from '../utils/storage';
 
 interface HomeScreenProps {
   user: UserProfile;
@@ -51,11 +52,21 @@ export function HomeScreen({
       0
     );
     const readyCount = checklists.filter((c) => getChecklistStats(c).isReady).length;
+    const missingActionsCount = checklists.reduce(
+      (sum, c) =>
+        sum +
+        c.items.filter((i) => {
+          const s = getItemStatus(i);
+          return s === 'missing' || (s === 'pending' && i.required);
+        }).length,
+      0
+    );
     const percent = totalItems === 0 ? 0 : Math.round((doneItems / totalItems) * 100);
     return {
       totalItems,
       doneItems,
       readyCount,
+      missingActionsCount,
       activeCount: checklists.length - readyCount,
       percent,
     };
@@ -252,6 +263,33 @@ export function HomeScreen({
               <span className="req-banner-title">Checklist Assessment</span>
               <span className="req-banner-sub">
                 Confirm requirements &amp; view your summary
+              </span>
+            </div>
+            <ArrowRight size={16} color="var(--primary)" />
+          </button>
+
+          <button
+            type="button"
+            className="req-banner-link"
+            onClick={() => onNavigate('missing')}
+          >
+            <div
+              className="req-banner-icon"
+              style={{
+                background:
+                  overall.missingActionsCount > 0 ? '#b45309' : 'var(--accent)',
+              }}
+            >
+              <AlertTriangle size={18} />
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <span className="req-banner-title">Missing Actions</span>
+              <span className="req-banner-sub">
+                {overall.missingActionsCount > 0
+                  ? `${overall.missingActionsCount} incomplete requirement${
+                      overall.missingActionsCount === 1 ? '' : 's'
+                    } with steps`
+                  : 'All required actions completed'}
               </span>
             </div>
             <ArrowRight size={16} color="var(--primary)" />

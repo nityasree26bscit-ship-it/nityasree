@@ -2299,3 +2299,17 @@ textarea {
   font-weight: 700;
   color: var(--primary);
 }
+
+/* Missing Actions Next-Step Box */
+.missing-step-box {
+  background: var(--primary-soft);
+  border-radius: 10px;
+  padding: 9px 11px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.missing-step-box strong {
+  color: var(--primary);
+}
