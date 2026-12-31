@@ -930,3 +930,228 @@ textarea {
   flex-direction: column;
   gap: 10px;
 }
+
+/* Welcome Screen — Blue & White Theme */
+.welcome-screen {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+}
+
+.welcome-hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(155deg, #0b3b66 0%, #0f4c81 48%, #1d6fb8 100%);
+  color: #ffffff;
+  padding: calc(env(safe-area-inset-top, 0px) + 40px) 24px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  border-bottom-left-radius: 30px;
+  border-bottom-right-radius: 30px;
+}
+
+.welcome-glow {
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0%, transparent 70%);
+}
+
+.welcome-glow-1 {
+  width: 240px;
+  height: 240px;
+  top: -90px;
+  right: -70px;
+}
+
+.welcome-glow-2 {
+  width: 200px;
+  height: 200px;
+  bottom: -80px;
+  left: -60px;
+  background: radial-gradient(circle, rgba(147, 197, 253, 0.25) 0%, transparent 70%);
+}
+
+.welcome-logo-badge {
+  position: relative;
+  z-index: 1;
+  width: 72px;
+  height: 72px;
+  border-radius: 22px;
+  background: #ffffff;
+  color: #0f4c81;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 14px 32px rgba(6, 29, 51, 0.28);
+  margin-bottom: 18px;
+}
+
+.welcome-eyebrow {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.welcome-title {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+
+.welcome-subtitle {
+  position: relative;
+  z-index: 1;
+  margin: 12px 0 0;
+  max-width: 340px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.welcome-preview-card {
+  position: relative;
+  z-index: 1;
+  margin-top: 24px;
+  width: 100%;
+  max-width: 340px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(8px);
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  text-align: left;
+}
+
+.welcome-preview-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+.welcome-preview-row.pending {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.welcome-preview-check {
+  color: #93c5fd;
+  flex-shrink: 0;
+}
+
+.welcome-preview-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.72);
+  margin: 0 1px;
+  flex-shrink: 0;
+}
+
+.welcome-panel {
+  flex: 1;
+  background: #ffffff;
+  color: #0f172a;
+  padding: 26px 22px calc(env(safe-area-inset-bottom, 0px) + 26px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 22px;
+}
+
+.welcome-features {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.welcome-feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #f4f8fc;
+  border: 1px solid #dbe7f4;
+}
+
+.welcome-feature-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: #e3eef9;
+  color: #0f4c81;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.welcome-feature-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f2942;
+}
+
+.welcome-feature-desc {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #475569;
+}
+
+.welcome-cta {
+  width: 100%;
+  height: 52px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #0f4c81 0%, #1a6cb5 100%);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(15, 76, 129, 0.28);
+  transition: transform 0.12s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+
+.welcome-cta:hover {
+  box-shadow: 0 12px 26px rgba(15, 76, 129, 0.36);
+  opacity: 0.96;
+}
+
+.welcome-cta:active {
+  transform: scale(0.985);
+}
+
+.welcome-footer-note {
+  margin: -10px 0 0;
+  text-align: center;
+  font-size: 12px;
+  color: #64748b;
+}

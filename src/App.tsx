@@ -13,10 +13,13 @@ import { AppTab, ChecklistPhase, DocumentChecklist, ThemeMode } from './types';
 import { getSeedChecklists } from './data/templates';
 import {
   loadChecklists,
+  loadHasSeenWelcome,
   loadTheme,
   saveChecklists,
+  saveHasSeenWelcome,
   saveTheme,
 } from './utils/storage';
+import { WelcomeScreen } from './components/WelcomeScreen';
 import { HomeScreen } from './components/HomeScreen';
 import { ChecklistDetailScreen } from './components/ChecklistDetailScreen';
 import { TemplatesScreen } from './components/TemplatesScreen';
@@ -30,6 +33,9 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<AppTab>('home');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [theme, setTheme] = useState<ThemeMode>(() => loadTheme());
+  const [showWelcome, setShowWelcome] = useState<boolean>(
+    () => !loadHasSeenWelcome()
+  );
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
@@ -147,7 +153,24 @@ export default function App() {
 
   const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
 
+  const handleGetStarted = () => {
+    saveHasSeenWelcome(true);
+    setShowWelcome(false);
+  };
+
+  const handleShowWelcome = () => {
+    setShowWelcome(true);
+  };
+
   const isDetail = Boolean(selectedChecklist);
+
+  if (showWelcome) {
+    return (
+      <div className="app-shell">
+        <WelcomeScreen onGetStarted={handleGetStarted} />
+      </div>
+    );
+  }
 
   return (
     <div className="app-shell">
@@ -219,6 +242,7 @@ export default function App() {
             onToggleTheme={toggleTheme}
             checklists={checklists}
             onResetSampleData={handleResetSampleData}
+            onShowWelcome={handleShowWelcome}
             onNotify={notify}
           />
         )}

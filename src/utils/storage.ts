@@ -3,6 +3,7 @@ import { getSeedChecklists } from '../data/templates';
 
 const CHECKLISTS_KEY = 'transcheck_checklists_v1';
 const THEME_KEY = 'transcheck_theme_v1';
+const WELCOME_KEY = 'transcheck_welcome_seen_v1';
 
 export function loadChecklists(): DocumentChecklist[] {
   try {
@@ -46,6 +47,22 @@ export function loadTheme(): ThemeMode {
 export function saveTheme(theme: ThemeMode): void {
   try {
     localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    // Ignore
+  }
+}
+
+export function loadHasSeenWelcome(): boolean {
+  try {
+    return localStorage.getItem(WELCOME_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function saveHasSeenWelcome(seen: boolean): void {
+  try {
+    localStorage.setItem(WELCOME_KEY, seen ? 'true' : 'false');
   } catch {
     // Ignore
   }

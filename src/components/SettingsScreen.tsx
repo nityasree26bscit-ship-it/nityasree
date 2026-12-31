@@ -1,4 +1,4 @@
-import { Download, Moon, RotateCcw, Shield, Sun } from 'lucide-react';
+import { Download, Moon, RotateCcw, Shield, Sparkles, Sun } from 'lucide-react';
 import { DocumentChecklist, ThemeMode } from '../types';
 
 interface SettingsScreenProps {
@@ -6,6 +6,7 @@ interface SettingsScreenProps {
   onToggleTheme: () => void;
   checklists: DocumentChecklist[];
   onResetSampleData: () => void;
+  onShowWelcome: () => void;
   onNotify: (message: string) => void;
 }
 
@@ -14,6 +15,7 @@ export function SettingsScreen({
   onToggleTheme,
   checklists,
   onResetSampleData,
+  onShowWelcome,
   onNotify,
 }: SettingsScreenProps) {
   const handleExport = () => {
@@ -61,6 +63,19 @@ export function SettingsScreen({
           <button type="button" className="btn btn-secondary" style={{ height: 38 }} onClick={handleExport}>
             <Download size={16} />
             Export
+          </button>
+        </div>
+
+        <div className="setting-row">
+          <div>
+            <p className="setting-title">Welcome Screen</p>
+            <p className="setting-sub">
+              Revisit the Transcheck introduction screen
+            </p>
+          </div>
+          <button type="button" className="btn btn-secondary" style={{ height: 38 }} onClick={onShowWelcome}>
+            <Sparkles size={16} />
+            View
           </button>
         </div>
 
