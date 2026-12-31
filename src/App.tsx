@@ -30,6 +30,7 @@ import { ChecklistDetailScreen } from './components/ChecklistDetailScreen';
 import { TemplatesScreen } from './components/TemplatesScreen';
 import { GuideScreen } from './components/GuideScreen';
 import { LanguageScreen } from './components/LanguageScreen';
+import { EligibilityScreen } from './components/EligibilityScreen';
 import { SettingsScreen } from './components/SettingsScreen';
 
 export default function App() {
@@ -306,6 +307,8 @@ export default function App() {
             selectedLanguage={preferredLanguage}
             onSelectLanguage={handleSelectLanguage}
           />
+        ) : activeTab === 'eligibility' ? (
+          <EligibilityScreen onNavigate={(tab) => setActiveTab(tab)} />
         ) : activeTab === 'guide' ? (
           <GuideScreen />
         ) : (

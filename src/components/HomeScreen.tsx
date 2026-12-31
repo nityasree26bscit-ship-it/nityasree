@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
   ArrowRight,
-  BookOpen,
   Calendar,
   CheckCircle2,
   ClipboardList,
@@ -10,6 +9,7 @@ import {
   Globe2,
   Plus,
   Search,
+  ShieldCheck,
   User,
   X,
 } from 'lucide-react';
@@ -186,14 +186,14 @@ export function HomeScreen({
             <button
               type="button"
               className="service-card"
-              onClick={() => onNavigate('guide')}
+              onClick={() => onNavigate('eligibility')}
             >
               <div className="service-icon service-icon-slate">
-                <BookOpen size={20} />
+                <ShieldCheck size={20} />
               </div>
-              <span className="service-title">Translation Guide</span>
+              <span className="service-title">Eligibility Check</span>
               <span className="service-sub">
-                Certified &amp; apostille tips
+                Basic requirements check
               </span>
             </button>
           </div>
