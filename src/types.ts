@@ -58,7 +58,8 @@ export type AppTab =
   | 'upload'
   | 'assessment'
   | 'missing'
-  | 'priority';
+  | 'priority'
+  | 'progress';
 
 export interface UploadedDocument {
   id: string;

@@ -46,6 +46,7 @@ import { DocumentUploadScreen } from './components/DocumentUploadScreen';
 import { AssessmentScreen } from './components/AssessmentScreen';
 import { MissingActionsScreen } from './components/MissingActionsScreen';
 import { PriorityChecklistScreen } from './components/PriorityChecklistScreen';
+import { ProgressScreen } from './components/ProgressScreen';
 import { SettingsScreen } from './components/SettingsScreen';
 
 export default function App() {
@@ -412,6 +413,11 @@ export default function App() {
           <PriorityChecklistScreen
             checklists={checklists}
             onMarkItemDone={handleMarkItemDone}
+            onOpenChecklist={(id) => setSelectedId(id)}
+          />
+        ) : activeTab === 'progress' ? (
+          <ProgressScreen
+            checklists={checklists}
             onOpenChecklist={(id) => setSelectedId(id)}
           />
         ) : activeTab === 'guide' ? (

@@ -130,14 +130,26 @@ export function HomeScreen({
         </section>
       )}
 
-      <section className="hero-card" aria-label="Overall Readiness">
+      <section
+        className="hero-card hero-card-clickable"
+        aria-label="Overall Readiness"
+        role="button"
+        tabIndex={0}
+        onClick={() => onNavigate('progress')}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onNavigate('progress');
+          }
+        }}
+      >
         <div className="hero-top">
           <div>
             <p className="hero-label">Overall Translation Readiness</p>
             <h2 className="hero-value">{overall.percent}%</h2>
           </div>
           <span className="hero-badge">
-            {overall.doneItems}/{overall.totalItems} checks
+            {overall.doneItems} done · {overall.totalItems - overall.doneItems} left
           </span>
         </div>
 
@@ -150,17 +162,23 @@ export function HomeScreen({
 
         <div className="hero-stats">
           <div className="hero-stat">
-            <div className="hero-stat-num">{checklists.length}</div>
-            <div className="hero-stat-label">Packets</div>
+            <div className="hero-stat-num">{overall.doneItems}</div>
+            <div className="hero-stat-label">Completed</div>
           </div>
           <div className="hero-stat">
-            <div className="hero-stat-num">{overall.activeCount}</div>
-            <div className="hero-stat-label">In Progress</div>
+            <div className="hero-stat-num">
+              {Math.max(0, overall.totalItems - overall.doneItems)}
+            </div>
+            <div className="hero-stat-label">Remaining</div>
           </div>
           <div className="hero-stat">
             <div className="hero-stat-num">{overall.readyCount}</div>
-            <div className="hero-stat-label">Ready</div>
+            <div className="hero-stat-label">Ready Packets</div>
           </div>
+        </div>
+        <div className="hero-footer-link">
+          <span>View detailed progress tracking</span>
+          <ArrowRight size={13} />
         </div>
       </section>
 
