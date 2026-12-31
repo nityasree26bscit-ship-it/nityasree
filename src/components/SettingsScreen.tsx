@@ -1,4 +1,4 @@
-import { Download, Globe2, LogOut, Moon, RotateCcw, Shield, Sparkles, Sun, User } from 'lucide-react';
+import { Download, Globe2, HelpCircle, LogOut, Moon, RotateCcw, Shield, Sparkles, Sun, User } from 'lucide-react';
 import { DocumentChecklist, ThemeMode, UserProfile } from '../types';
 
 interface SettingsScreenProps {
@@ -8,6 +8,7 @@ interface SettingsScreenProps {
   user: UserProfile;
   preferredLanguage: string;
   onOpenLanguage: () => void;
+  onOpenHelp: () => void;
   onResetSampleData: () => void;
   onShowWelcome: () => void;
   onSignOut: () => void;
@@ -21,6 +22,7 @@ export function SettingsScreen({
   user,
   preferredLanguage,
   onOpenLanguage,
+  onOpenHelp,
   onResetSampleData,
   onShowWelcome,
   onSignOut,
@@ -117,6 +119,19 @@ export function SettingsScreen({
           <button type="button" className="btn btn-secondary" style={{ height: 38 }} onClick={onShowWelcome}>
             <Sparkles size={16} />
             View
+          </button>
+        </div>
+
+        <div className="setting-row">
+          <div>
+            <p className="setting-title">Help &amp; Support</p>
+            <p className="setting-sub">
+              Frequently asked questions &amp; contact support
+            </p>
+          </div>
+          <button type="button" className="btn btn-secondary" style={{ height: 38 }} onClick={onOpenHelp}>
+            <HelpCircle size={16} />
+            Open
           </button>
         </div>
 

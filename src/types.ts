@@ -63,7 +63,8 @@ export type AppTab =
   | 'saved'
   | 'services'
   | 'process'
-  | 'notifications';
+  | 'notifications'
+  | 'help';
 
 export interface UploadedDocument {
   id: string;

@@ -59,6 +59,7 @@ import {
   NotificationsScreen,
   buildNotifications,
 } from './components/NotificationsScreen';
+import { HelpSupportScreen } from './components/HelpSupportScreen';
 import { SettingsScreen } from './components/SettingsScreen';
 
 export default function App() {
@@ -520,6 +521,8 @@ export default function App() {
             }}
             onOpenChecklist={(id) => setSelectedId(id)}
           />
+        ) : activeTab === 'help' ? (
+          <HelpSupportScreen onNotify={notify} />
         ) : activeTab === 'guide' ? (
           <GuideScreen />
         ) : (
@@ -530,6 +533,7 @@ export default function App() {
             user={user}
             preferredLanguage={preferredLanguage}
             onOpenLanguage={() => setActiveTab('language')}
+            onOpenHelp={() => setActiveTab('help')}
             onResetSampleData={handleResetSampleData}
             onShowWelcome={handleShowWelcome}
             onSignOut={handleSignOut}
