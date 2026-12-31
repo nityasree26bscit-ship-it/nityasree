@@ -1,4 +1,4 @@
-import { DocumentChecklist, ThemeMode, UserProfile } from '../types';
+import { DocumentChecklist, ThemeMode, UploadedDocument, UserProfile } from '../types';
 import { getSeedChecklists } from '../data/templates';
 
 const CHECKLISTS_KEY = 'transcheck_checklists_v1';
@@ -7,6 +7,7 @@ const WELCOME_KEY = 'transcheck_welcome_seen_v1';
 const USERS_KEY = 'transcheck_users_v1';
 const SESSION_KEY = 'transcheck_session_v1';
 const PREFERRED_LANG_KEY = 'transcheck_preferred_lang_v1';
+const UPLOADED_DOCS_KEY = 'transcheck_uploaded_docs_v1';
 
 interface StoredUser extends UserProfile {
   password: string;
@@ -89,6 +90,31 @@ export function savePreferredLanguage(language: string): void {
   } catch {
     // Ignore
   }
+}
+
+export function loadUploadedDocs(): UploadedDocument[] {
+  try {
+    const raw = localStorage.getItem(UPLOADED_DOCS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as UploadedDocument[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveUploadedDocs(docs: UploadedDocument[]): void {
+  try {
+    localStorage.setItem(UPLOADED_DOCS_KEY, JSON.stringify(docs));
+  } catch {
+    // Ignore
+  }
+}
+
+export function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
 function loadUsers(): StoredUser[] {

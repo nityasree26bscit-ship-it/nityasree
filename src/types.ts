@@ -54,7 +54,18 @@ export type AppTab =
   | 'profile'
   | 'guide'
   | 'language'
-  | 'eligibility';
+  | 'eligibility'
+  | 'upload';
+
+export interface UploadedDocument {
+  id: string;
+  name: string;
+  size: number;
+  mimeType: string;
+  extension: 'PDF' | 'JPG' | 'PNG';
+  category: string;
+  uploadedAt: string;
+}
 export type ThemeMode = 'light' | 'dark';
 export type AuthMode = 'login' | 'register';
 

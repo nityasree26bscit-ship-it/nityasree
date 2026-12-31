@@ -9,7 +9,16 @@ import {
   Sun,
   User,
 } from 'lucide-react';
-import { AppTab, AuthMode, ChecklistItemStatus, ChecklistPhase, DocumentChecklist, ThemeMode, UserProfile } from './types';
+import {
+  AppTab,
+  AuthMode,
+  ChecklistItemStatus,
+  ChecklistPhase,
+  DocumentChecklist,
+  ThemeMode,
+  UploadedDocument,
+  UserProfile,
+} from './types';
 import { getSeedChecklists } from './data/templates';
 import {
   clearCurrentUser,
@@ -18,10 +27,12 @@ import {
   loadHasSeenWelcome,
   loadPreferredLanguage,
   loadTheme,
+  loadUploadedDocs,
   saveChecklists,
   saveHasSeenWelcome,
   savePreferredLanguage,
   saveTheme,
+  saveUploadedDocs,
 } from './utils/storage';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { AuthScreen } from './components/AuthScreen';
@@ -31,11 +42,15 @@ import { TemplatesScreen } from './components/TemplatesScreen';
 import { GuideScreen } from './components/GuideScreen';
 import { LanguageScreen } from './components/LanguageScreen';
 import { EligibilityScreen } from './components/EligibilityScreen';
+import { DocumentUploadScreen } from './components/DocumentUploadScreen';
 import { SettingsScreen } from './components/SettingsScreen';
 
 export default function App() {
   const [checklists, setChecklists] = useState<DocumentChecklist[]>(() =>
     loadChecklists()
+  );
+  const [uploadedDocs, setUploadedDocs] = useState<UploadedDocument[]>(() =>
+    loadUploadedDocs()
   );
   const [activeTab, setActiveTab] = useState<AppTab>('home');
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -53,6 +68,10 @@ export default function App() {
   useEffect(() => {
     saveChecklists(checklists);
   }, [checklists]);
+
+  useEffect(() => {
+    saveUploadedDocs(uploadedDocs);
+  }, [uploadedDocs]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -232,6 +251,20 @@ export default function App() {
     setActiveTab('home');
   };
 
+  const handleAddUploadedDocs = (docs: UploadedDocument[]) => {
+    setUploadedDocs((prev) => [...docs, ...prev]);
+  };
+
+  const handleRemoveUploadedDoc = (id: string) => {
+    setUploadedDocs((prev) => prev.filter((d) => d.id !== id));
+    notify('File removed');
+  };
+
+  const handleClearUploadedDocs = () => {
+    setUploadedDocs([]);
+    notify('Uploaded files cleared');
+  };
+
   const isDetail = Boolean(selectedChecklist);
 
   if (showWelcome) {
@@ -339,6 +372,14 @@ export default function App() {
           />
         ) : activeTab === 'eligibility' ? (
           <EligibilityScreen onNavigate={(tab) => setActiveTab(tab)} />
+        ) : activeTab === 'upload' ? (
+          <DocumentUploadScreen
+            uploadedDocs={uploadedDocs}
+            onAddDocs={handleAddUploadedDocs}
+            onRemoveDoc={handleRemoveUploadedDoc}
+            onClearDocs={handleClearUploadedDocs}
+            onNotify={notify}
+          />
         ) : activeTab === 'guide' ? (
           <GuideScreen />
         ) : (

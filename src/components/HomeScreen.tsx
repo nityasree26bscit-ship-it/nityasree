@@ -11,6 +11,7 @@ import {
   Plus,
   Search,
   ShieldCheck,
+  UploadCloud,
   User,
   X,
 } from 'lucide-react';
@@ -210,6 +211,26 @@ export function HomeScreen({
               <span className="req-banner-title">Translation Requirements</span>
               <span className="req-banner-sub">
                 Certified translation, verification &amp; apostille rules
+              </span>
+            </div>
+            <ArrowRight size={16} color="var(--primary)" />
+          </button>
+
+          <button
+            type="button"
+            className="req-banner-link"
+            onClick={() => onNavigate('upload')}
+          >
+            <div
+              className="req-banner-icon"
+              style={{ background: 'var(--accent)' }}
+            >
+              <UploadCloud size={18} />
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <span className="req-banner-title">Upload Documents</span>
+              <span className="req-banner-sub">
+                Add PDF, JPG, or PNG files &amp; view file names
               </span>
             </div>
             <ArrowRight size={16} color="var(--primary)" />
