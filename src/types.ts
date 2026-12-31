@@ -55,7 +55,8 @@ export type AppTab =
   | 'guide'
   | 'language'
   | 'eligibility'
-  | 'upload';
+  | 'upload'
+  | 'assessment';
 
 export interface UploadedDocument {
   id: string;

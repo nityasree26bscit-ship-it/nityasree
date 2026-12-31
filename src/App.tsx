@@ -43,6 +43,7 @@ import { GuideScreen } from './components/GuideScreen';
 import { LanguageScreen } from './components/LanguageScreen';
 import { EligibilityScreen } from './components/EligibilityScreen';
 import { DocumentUploadScreen } from './components/DocumentUploadScreen';
+import { AssessmentScreen } from './components/AssessmentScreen';
 import { SettingsScreen } from './components/SettingsScreen';
 
 export default function App() {
@@ -378,6 +379,13 @@ export default function App() {
             onAddDocs={handleAddUploadedDocs}
             onRemoveDoc={handleRemoveUploadedDoc}
             onClearDocs={handleClearUploadedDocs}
+            onNotify={notify}
+          />
+        ) : activeTab === 'assessment' ? (
+          <AssessmentScreen
+            preferredLanguage={preferredLanguage}
+            uploadedCount={uploadedDocs.length}
+            onNavigate={(tab) => setActiveTab(tab)}
             onNotify={notify}
           />
         ) : activeTab === 'guide' ? (

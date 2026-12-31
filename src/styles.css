@@ -2269,3 +2269,33 @@ textarea {
   align-items: center;
   gap: 4px;
 }
+
+/* Checklist Assessment Summary */
+.assess-summary-hero.ready {
+  background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+}
+
+.assess-section-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.assess-section-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.assess-section-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.assess-section-score {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--primary);
+}

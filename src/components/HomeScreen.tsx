@@ -4,6 +4,7 @@ import {
   BookOpen,
   Calendar,
   CheckCircle2,
+  ClipboardCheck,
   ClipboardList,
   FileText,
   FolderOpen,
@@ -231,6 +232,26 @@ export function HomeScreen({
               <span className="req-banner-title">Upload Documents</span>
               <span className="req-banner-sub">
                 Add PDF, JPG, or PNG files &amp; view file names
+              </span>
+            </div>
+            <ArrowRight size={16} color="var(--primary)" />
+          </button>
+
+          <button
+            type="button"
+            className="req-banner-link"
+            onClick={() => onNavigate('assessment')}
+          >
+            <div
+              className="req-banner-icon"
+              style={{ background: '#1d4ed8' }}
+            >
+              <ClipboardCheck size={18} />
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <span className="req-banner-title">Checklist Assessment</span>
+              <span className="req-banner-sub">
+                Confirm requirements &amp; view your summary
               </span>
             </div>
             <ArrowRight size={16} color="var(--primary)" />
