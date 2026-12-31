@@ -216,6 +216,7 @@ export default function App() {
           title,
           required,
           completed: false,
+          status: 'pending',
         },
       ],
     }));
@@ -339,6 +340,26 @@ export default function App() {
   };
 
   const isDetail = Boolean(selectedChecklist);
+  const PRIMARY_TABS: AppTab[] = ['home', 'checklist', 'documents', 'profile'];
+  const isSubPage = !isDetail && !PRIMARY_TABS.includes(activeTab);
+
+  const SUB_PAGE_META: Partial<Record<AppTab, { title: string; subtitle: string; backTo: AppTab }>> = {
+    language: { title: 'Language Selection', subtitle: 'Preferred language', backTo: 'home' },
+    eligibility: { title: 'Eligibility Check', subtitle: 'Basic requirements', backTo: 'home' },
+    upload: { title: 'Upload Documents', subtitle: 'PDF, JPG & PNG', backTo: 'home' },
+    assessment: { title: 'Checklist Assessment', subtitle: 'Readiness check', backTo: 'home' },
+    missing: { title: 'Missing Actions', subtitle: 'Incomplete items', backTo: 'home' },
+    priority: { title: 'Priority Checklist', subtitle: 'Follow-up order', backTo: 'home' },
+    progress: { title: 'Progress Tracking', subtitle: 'Completion overview', backTo: 'home' },
+    saved: { title: 'Saved Checklists', subtitle: 'Saved snapshots', backTo: 'home' },
+    services: { title: 'Service Information', subtitle: 'Services & procedures', backTo: 'home' },
+    process: { title: 'Process Guide', subtitle: '6 simple steps', backTo: 'home' },
+    guide: { title: 'Translation Guide', subtitle: 'Requirements & tips', backTo: 'home' },
+    notifications: { title: 'Notifications', subtitle: 'Reminders & alerts', backTo: 'home' },
+    help: { title: 'Help & Support', subtitle: 'FAQs & contact', backTo: 'profile' },
+    settings: { title: 'App Settings', subtitle: 'Preferences & account', backTo: 'profile' },
+  };
+  const subMeta = SUB_PAGE_META[activeTab];
 
   if (showWelcome) {
     return (
@@ -378,6 +399,23 @@ export default function App() {
                 Checklist Details
               </h1>
               <p className="brand-subtitle">{selectedChecklist?.category}</p>
+            </div>
+          </div>
+        ) : isSubPage && subMeta ? (
+          <div className="brand-row" style={{ minWidth: 0 }}>
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => setActiveTab(subMeta.backTo)}
+              aria-label={`Back to ${subMeta.backTo}`}
+            >
+              <ArrowLeft size={18} />
+            </button>
+            <div style={{ minWidth: 0 }}>
+              <h1 className="brand-title" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {subMeta.title}
+              </h1>
+              <p className="brand-subtitle">{subMeta.subtitle}</p>
             </div>
           </div>
         ) : (
@@ -600,7 +638,11 @@ export default function App() {
           </button>
           <button
             type="button"
-            className={`nav-item ${activeTab === 'profile' ? 'active' : ''}`}
+            className={`nav-item ${
+              activeTab === 'profile' || activeTab === 'settings' || activeTab === 'help'
+                ? 'active'
+                : ''
+            }`}
             onClick={() => setActiveTab('profile')}
           >
             <User size={20} />

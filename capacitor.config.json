@@ -1,0 +1,13 @@
+{
+  "appId": "com.transcheck.app",
+  "appName": "Transcheck",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true
+  }
+}
