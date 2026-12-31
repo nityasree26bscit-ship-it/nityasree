@@ -1,0 +1,48 @@
+export type ChecklistPhase =
+  | 'Preparation'
+  | 'Translation'
+  | 'Certification'
+  | 'Submission';
+
+export type DocumentCategory =
+  | 'Civil Records'
+  | 'Identity & Travel'
+  | 'Education'
+  | 'Legal & Police'
+  | 'Medical'
+  | 'Custom';
+
+export interface ChecklistItem {
+  id: string;
+  title: string;
+  description?: string;
+  phase: ChecklistPhase;
+  required: boolean;
+  completed: boolean;
+  note?: string;
+}
+
+export interface DocumentChecklist {
+  id: string;
+  title: string;
+  category: DocumentCategory;
+  sourceLanguage: string;
+  targetLanguage: string;
+  authority: string;
+  dueDate?: string;
+  createdAt: string;
+  updatedAt: string;
+  items: ChecklistItem[];
+}
+
+export interface DocumentTemplate {
+  id: string;
+  title: string;
+  category: DocumentCategory;
+  subtitle: string;
+  authorityHint: string;
+  items: Omit<ChecklistItem, 'id' | 'completed'>[];
+}
+
+export type AppTab = 'home' | 'templates' | 'guide' | 'settings';
+export type ThemeMode = 'light' | 'dark';

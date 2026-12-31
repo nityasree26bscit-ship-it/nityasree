@@ -1,0 +1,271 @@
+import { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  BookOpen,
+  ClipboardCheck,
+  Home,
+  Moon,
+  PlusSquare,
+  Settings,
+  Sun,
+} from 'lucide-react';
+import { AppTab, ChecklistPhase, DocumentChecklist, ThemeMode } from './types';
+import { getSeedChecklists } from './data/templates';
+import {
+  loadChecklists,
+  loadTheme,
+  saveChecklists,
+  saveTheme,
+} from './utils/storage';
+import { HomeScreen } from './components/HomeScreen';
+import { ChecklistDetailScreen } from './components/ChecklistDetailScreen';
+import { TemplatesScreen } from './components/TemplatesScreen';
+import { GuideScreen } from './components/GuideScreen';
+import { SettingsScreen } from './components/SettingsScreen';
+
+export default function App() {
+  const [checklists, setChecklists] = useState<DocumentChecklist[]>(() =>
+    loadChecklists()
+  );
+  const [activeTab, setActiveTab] = useState<AppTab>('home');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [theme, setTheme] = useState<ThemeMode>(() => loadTheme());
+  const [toast, setToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    saveChecklists(checklists);
+  }, [checklists]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    saveTheme(theme);
+  }, [theme]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(null), 2200);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  const selectedChecklist = useMemo(
+    () => checklists.find((c) => c.id === selectedId) || null,
+    [checklists, selectedId]
+  );
+
+  const notify = (message: string) => setToast(message);
+
+  const updateChecklist = (
+    id: string,
+    updater: (c: DocumentChecklist) => DocumentChecklist
+  ) => {
+    setChecklists((prev) =>
+      prev.map((c) =>
+        c.id === id ? { ...updater(c), updatedAt: new Date().toISOString() } : c
+      )
+    );
+  };
+
+  const handleToggleItem = (itemId: string) => {
+    if (!selectedId) return;
+    updateChecklist(selectedId, (c) => ({
+      ...c,
+      items: c.items.map((item) =>
+        item.id === itemId ? { ...item, completed: !item.completed } : item
+      ),
+    }));
+  };
+
+  const handleUpdateNote = (itemId: string, note: string) => {
+    if (!selectedId) return;
+    updateChecklist(selectedId, (c) => ({
+      ...c,
+      items: c.items.map((item) =>
+        item.id === itemId ? { ...item, note: note || undefined } : item
+      ),
+    }));
+  };
+
+  const handleAddItem = (
+    phase: ChecklistPhase,
+    title: string,
+    required: boolean
+  ) => {
+    if (!selectedId) return;
+    updateChecklist(selectedId, (c) => ({
+      ...c,
+      items: [
+        ...c.items,
+        {
+          id: `custom_${Date.now()}`,
+          phase,
+          title,
+          required,
+          completed: false,
+        },
+      ],
+    }));
+  };
+
+  const handleDeleteItem = (itemId: string) => {
+    if (!selectedId) return;
+    updateChecklist(selectedId, (c) => ({
+      ...c,
+      items: c.items.filter((item) => item.id !== itemId),
+    }));
+    notify('Item removed');
+  };
+
+  const handleResetChecklist = () => {
+    if (!selectedId) return;
+    updateChecklist(selectedId, (c) => ({
+      ...c,
+      items: c.items.map((item) => ({ ...item, completed: false })),
+    }));
+    notify('Checklist reset');
+  };
+
+  const handleDeleteChecklist = () => {
+    if (!selectedId) return;
+    setChecklists((prev) => prev.filter((c) => c.id !== selectedId));
+    setSelectedId(null);
+    notify('Checklist deleted');
+  };
+
+  const handleCreateChecklist = (checklist: DocumentChecklist) => {
+    setChecklists((prev) => [checklist, ...prev]);
+    setSelectedId(checklist.id);
+    setActiveTab('home');
+    notify('New checklist created');
+  };
+
+  const handleResetSampleData = () => {
+    const seed = getSeedChecklists();
+    setChecklists(seed);
+    setSelectedId(null);
+    notify('Sample checklists restored');
+  };
+
+  const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
+
+  const isDetail = Boolean(selectedChecklist);
+
+  return (
+    <div className="app-shell">
+      <header className="top-bar">
+        {isDetail ? (
+          <div className="brand-row" style={{ minWidth: 0 }}>
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => setSelectedId(null)}
+              aria-label="Back to checklists"
+            >
+              <ArrowLeft size={18} />
+            </button>
+            <div style={{ minWidth: 0 }}>
+              <h1 className="brand-title" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                Checklist Details
+              </h1>
+              <p className="brand-subtitle">{selectedChecklist?.category}</p>
+            </div>
+          </div>
+        ) : (
+          <div className="brand-row">
+            <div className="brand-mark">
+              <ClipboardCheck size={20} strokeWidth={2.2} />
+            </div>
+            <div>
+              <h1 className="brand-title">Transcheck</h1>
+              <p className="brand-subtitle">Public Document Translation</p>
+            </div>
+          </div>
+        )}
+
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={toggleTheme}
+          aria-label="Toggle theme"
+        >
+          {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+        </button>
+      </header>
+
+      <main className={`main-content ${isDetail ? 'no-nav' : ''}`}>
+        {selectedChecklist ? (
+          <ChecklistDetailScreen
+            checklist={selectedChecklist}
+            onToggleItem={handleToggleItem}
+            onUpdateNote={handleUpdateNote}
+            onAddItem={handleAddItem}
+            onDeleteItem={handleDeleteItem}
+            onResetChecklist={handleResetChecklist}
+            onDeleteChecklist={handleDeleteChecklist}
+            onNotify={notify}
+          />
+        ) : activeTab === 'home' ? (
+          <HomeScreen
+            checklists={checklists}
+            onOpenChecklist={(id) => setSelectedId(id)}
+            onGoToTemplates={() => setActiveTab('templates')}
+          />
+        ) : activeTab === 'templates' ? (
+          <TemplatesScreen onCreateChecklist={handleCreateChecklist} />
+        ) : activeTab === 'guide' ? (
+          <GuideScreen />
+        ) : (
+          <SettingsScreen
+            theme={theme}
+            onToggleTheme={toggleTheme}
+            checklists={checklists}
+            onResetSampleData={handleResetSampleData}
+            onNotify={notify}
+          />
+        )}
+      </main>
+
+      {!isDetail && (
+        <nav className="bottom-nav" aria-label="Main navigation">
+          <button
+            type="button"
+            className={`nav-item ${activeTab === 'home' ? 'active' : ''}`}
+            onClick={() => setActiveTab('home')}
+          >
+            <Home size={20} />
+            <span>Checklists</span>
+          </button>
+          <button
+            type="button"
+            className={`nav-item ${activeTab === 'templates' ? 'active' : ''}`}
+            onClick={() => setActiveTab('templates')}
+          >
+            <PlusSquare size={20} />
+            <span>Templates</span>
+          </button>
+          <button
+            type="button"
+            className={`nav-item ${activeTab === 'guide' ? 'active' : ''}`}
+            onClick={() => setActiveTab('guide')}
+          >
+            <BookOpen size={20} />
+            <span>Guide</span>
+          </button>
+          <button
+            type="button"
+            className={`nav-item ${activeTab === 'settings' ? 'active' : ''}`}
+            onClick={() => setActiveTab('settings')}
+          >
+            <Settings size={20} />
+            <span>Settings</span>
+          </button>
+        </nav>
+      )}
+
+      {toast && (
+        <div className="toast" role="status" aria-live="polite">
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}
