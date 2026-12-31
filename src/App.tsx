@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
+  Bell,
   ClipboardCheck,
   ClipboardList,
   FolderOpen,
@@ -54,6 +55,10 @@ import { ProgressScreen } from './components/ProgressScreen';
 import { SavedChecklistsScreen } from './components/SavedChecklistsScreen';
 import { ServicesInfoScreen } from './components/ServicesInfoScreen';
 import { ProcessGuideScreen } from './components/ProcessGuideScreen';
+import {
+  NotificationsScreen,
+  buildNotifications,
+} from './components/NotificationsScreen';
 import { SettingsScreen } from './components/SettingsScreen';
 
 export default function App() {
@@ -77,6 +82,7 @@ export default function App() {
     () => !loadHasSeenWelcome() && !loadCurrentUser()
   );
   const [authMode, setAuthMode] = useState<AuthMode>('login');
+  const [dismissedNotifIds, setDismissedNotifIds] = useState<string[]>([]);
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
@@ -105,6 +111,16 @@ export default function App() {
   const selectedChecklist = useMemo(
     () => checklists.find((c) => c.id === selectedId) || null,
     [checklists, selectedId]
+  );
+
+  const notifications = useMemo(
+    () => buildNotifications(checklists),
+    [checklists]
+  );
+
+  const unreadNotifCount = useMemo(
+    () => notifications.filter((n) => !dismissedNotifIds.includes(n.id)).length,
+    [notifications, dismissedNotifIds]
   );
 
   const notify = (message: string) => setToast(message);
@@ -361,14 +377,33 @@ export default function App() {
           </div>
         )}
 
-        <button
-          type="button"
-          className="icon-btn"
-          onClick={toggleTheme}
-          aria-label="Toggle theme"
-        >
-          {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <button
+            type="button"
+            className="icon-btn notif-bell-btn"
+            onClick={() => {
+              setSelectedId(null);
+              setActiveTab('notifications');
+            }}
+            aria-label="Open notifications"
+          >
+            <Bell size={18} />
+            {unreadNotifCount > 0 && (
+              <span className="notif-badge">
+                {unreadNotifCount > 9 ? '9+' : unreadNotifCount}
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={toggleTheme}
+            aria-label="Toggle theme"
+          >
+            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
+        </div>
       </header>
 
       <main className={`main-content ${isDetail ? 'no-nav' : ''}`}>
@@ -468,6 +503,23 @@ export default function App() {
           <ServicesInfoScreen onNavigate={(tab) => setActiveTab(tab)} />
         ) : activeTab === 'process' ? (
           <ProcessGuideScreen onNavigate={(tab) => setActiveTab(tab)} />
+        ) : activeTab === 'notifications' ? (
+          <NotificationsScreen
+            notifications={notifications}
+            dismissedIds={dismissedNotifIds}
+            onDismiss={(id) =>
+              setDismissedNotifIds((prev) => [...prev, id])
+            }
+            onDismissAll={() => {
+              setDismissedNotifIds(notifications.map((n) => n.id));
+              notify('All reminders cleared');
+            }}
+            onRestoreAll={() => {
+              setDismissedNotifIds([]);
+              notify('Reminders restored');
+            }}
+            onOpenChecklist={(id) => setSelectedId(id)}
+          />
         ) : activeTab === 'guide' ? (
           <GuideScreen />
         ) : (
