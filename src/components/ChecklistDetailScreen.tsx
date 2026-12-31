@@ -3,7 +3,10 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   ClipboardCopy,
+  Info,
   MessageSquare,
   Plus,
   RotateCcw,
@@ -11,7 +14,9 @@ import {
 } from 'lucide-react';
 import { ChecklistPhase, DocumentChecklist } from '../types';
 import { PHASES } from '../data/templates';
+import { getDocumentInfoByCategory } from '../data/documentInfo';
 import { formatSummaryText, getChecklistStats } from '../utils/storage';
+import { DocumentInfoCard } from './DocumentInfoCard';
 
 interface ChecklistDetailScreenProps {
   checklist: DocumentChecklist;
@@ -43,8 +48,13 @@ export function ChecklistDetailScreen({
   const [newTitle, setNewTitle] = useState('');
   const [newPhase, setNewPhase] = useState<ChecklistPhase>('Preparation');
   const [newRequired, setNewRequired] = useState(true);
+  const [showDocInfo, setShowDocInfo] = useState(false);
 
   const stats = useMemo(() => getChecklistStats(checklist), [checklist]);
+  const docInfo = useMemo(
+    () => getDocumentInfoByCategory(checklist.category, checklist.title),
+    [checklist.category, checklist.title]
+  );
 
   const grouped = useMemo(() => {
     return PHASES.map((phase) => {
@@ -221,6 +231,21 @@ export function ChecklistDetailScreen({
           </div>
         </form>
       )}
+
+      <button
+        type="button"
+        className="doc-info-toggle"
+        onClick={() => setShowDocInfo((v) => !v)}
+        aria-expanded={showDocInfo}
+      >
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+          <Info size={16} />
+          Document Purpose &amp; Basic Requirements
+        </span>
+        {showDocInfo ? <ChevronUp size={17} /> : <ChevronDown size={17} />}
+      </button>
+
+      {showDocInfo && <DocumentInfoCard info={docInfo} />}
 
       <div className="chip-row">
         {(['All', 'Pending', 'Done'] as ItemFilter[]).map((item) => (

@@ -17,6 +17,8 @@ import {
   LANGUAGES,
   createChecklistFromTemplate,
 } from '../data/templates';
+import { getDocumentInfoByTemplateId } from '../data/documentInfo';
+import { DocumentInfoCard } from './DocumentInfoCard';
 
 interface TemplatesScreenProps {
   defaultTargetLanguage?: string;
@@ -128,8 +130,11 @@ export function TemplatesScreen({
   };
 
   if (selected) {
+    const info = getDocumentInfoByTemplateId(selected.id);
     return (
-      <form className="card form-stack" onSubmit={handleSubmit}>
+      <>
+        <DocumentInfoCard info={info} />
+        <form className="card form-stack" onSubmit={handleSubmit}>
         <div className="section-header">
           <h2 className="section-title" style={{ fontSize: 16 }}>
             Configure Document Checklist
@@ -227,6 +232,7 @@ export function TemplatesScreen({
           </button>
         </div>
       </form>
+      </>
     );
   }
 
