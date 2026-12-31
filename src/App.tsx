@@ -530,9 +530,12 @@ export default function App() {
             theme={theme}
             onToggleTheme={toggleTheme}
             checklists={checklists}
+            savedSnapshots={savedSnapshots}
             user={user}
             preferredLanguage={preferredLanguage}
+            onUpdateProfile={(updated) => setUser(updated)}
             onOpenLanguage={() => setActiveTab('language')}
+            onOpenSaved={() => setActiveTab('saved')}
             onOpenHelp={() => setActiveTab('help')}
             onResetSampleData={handleResetSampleData}
             onShowWelcome={handleShowWelcome}

@@ -272,6 +272,63 @@ export function loginLocalUser(
   return { user: profile };
 }
 
+export function updateLocalUserProfile(
+  currentEmail: string,
+  newName: string,
+  newEmail: string
+): { user?: UserProfile; error?: string } {
+  const trimmedName = newName.trim();
+  const normalizedNewEmail = newEmail.trim().toLowerCase();
+  const normalizedCurrent = currentEmail.trim().toLowerCase();
+
+  if (trimmedName.length < 2) {
+    return { error: 'Please enter a valid full name.' };
+  }
+  if (!normalizedNewEmail || !normalizedNewEmail.includes('@')) {
+    return { error: 'Please enter a valid email address.' };
+  }
+
+  const users = loadUsers();
+  if (
+    normalizedNewEmail !== normalizedCurrent &&
+    users.some((u) => u.email.toLowerCase() === normalizedNewEmail)
+  ) {
+    return { error: 'That email address is already registered to another account.' };
+  }
+
+  let updatedProfile: UserProfile | null = null;
+  const nextUsers = users.map((u) => {
+    if (u.email.toLowerCase() === normalizedCurrent) {
+      updatedProfile = {
+        name: trimmedName,
+        email: normalizedNewEmail,
+        createdAt: u.createdAt,
+      };
+      return {
+        ...u,
+        name: trimmedName,
+        email: normalizedNewEmail,
+      };
+    }
+    return u;
+  });
+
+  if (updatedProfile) {
+    saveUsers(nextUsers);
+    saveCurrentUser(updatedProfile);
+    return { user: updatedProfile };
+  }
+
+  // Fallback for session-only profile
+  const fallback: UserProfile = {
+    name: trimmedName,
+    email: normalizedNewEmail,
+    createdAt: new Date().toISOString(),
+  };
+  saveCurrentUser(fallback);
+  return { user: fallback };
+}
+
 export function getItemStatus(item: DocumentChecklist['items'][number]) {
   if (item.status === 'missing') return 'missing';
   if (item.status === 'completed' || item.completed) return 'completed';
