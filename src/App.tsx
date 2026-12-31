@@ -52,6 +52,7 @@ import { MissingActionsScreen } from './components/MissingActionsScreen';
 import { PriorityChecklistScreen } from './components/PriorityChecklistScreen';
 import { ProgressScreen } from './components/ProgressScreen';
 import { SavedChecklistsScreen } from './components/SavedChecklistsScreen';
+import { ServicesInfoScreen } from './components/ServicesInfoScreen';
 import { SettingsScreen } from './components/SettingsScreen';
 
 export default function App() {
@@ -462,6 +463,8 @@ export default function App() {
             onBrowseChecklists={() => setActiveTab('checklist')}
             onNotify={notify}
           />
+        ) : activeTab === 'services' ? (
+          <ServicesInfoScreen onNavigate={(tab) => setActiveTab(tab)} />
         ) : activeTab === 'guide' ? (
           <GuideScreen />
         ) : (

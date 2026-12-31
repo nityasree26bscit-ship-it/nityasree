@@ -4,6 +4,7 @@ import {
   ArrowRight,
   BookOpen,
   BookmarkCheck,
+  Briefcase,
   Calendar,
   CheckCircle2,
   ClipboardCheck,
@@ -377,6 +378,26 @@ export function HomeScreen({
                       savedCount === 1 ? '' : 's'
                     } ready to view`
                   : 'Save completed or pending checklists'}
+              </span>
+            </div>
+            <ArrowRight size={16} color="var(--primary)" />
+          </button>
+
+          <button
+            type="button"
+            className="req-banner-link"
+            onClick={() => onNavigate('services')}
+          >
+            <div
+              className="req-banner-icon"
+              style={{ background: '#0d9488' }}
+            >
+              <Briefcase size={18} />
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <span className="req-banner-title">Service Information</span>
+              <span className="req-banner-sub">
+                Translation services &amp; step-by-step procedures
               </span>
             </div>
             <ArrowRight size={16} color="var(--primary)" />
