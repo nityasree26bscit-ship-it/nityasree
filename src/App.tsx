@@ -9,10 +9,12 @@ import {
   Settings,
   Sun,
 } from 'lucide-react';
-import { AppTab, ChecklistPhase, DocumentChecklist, ThemeMode } from './types';
+import { AppTab, AuthMode, ChecklistPhase, DocumentChecklist, ThemeMode, UserProfile } from './types';
 import { getSeedChecklists } from './data/templates';
 import {
+  clearCurrentUser,
   loadChecklists,
+  loadCurrentUser,
   loadHasSeenWelcome,
   loadTheme,
   saveChecklists,
@@ -20,6 +22,7 @@ import {
   saveTheme,
 } from './utils/storage';
 import { WelcomeScreen } from './components/WelcomeScreen';
+import { AuthScreen } from './components/AuthScreen';
 import { HomeScreen } from './components/HomeScreen';
 import { ChecklistDetailScreen } from './components/ChecklistDetailScreen';
 import { TemplatesScreen } from './components/TemplatesScreen';
@@ -33,9 +36,11 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<AppTab>('home');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [theme, setTheme] = useState<ThemeMode>(() => loadTheme());
+  const [user, setUser] = useState<UserProfile | null>(() => loadCurrentUser());
   const [showWelcome, setShowWelcome] = useState<boolean>(
-    () => !loadHasSeenWelcome()
+    () => !loadHasSeenWelcome() && !loadCurrentUser()
   );
+  const [authMode, setAuthMode] = useState<AuthMode>('login');
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
@@ -156,10 +161,32 @@ export default function App() {
   const handleGetStarted = () => {
     saveHasSeenWelcome(true);
     setShowWelcome(false);
+    if (!user) {
+      setAuthMode('register');
+    }
   };
 
   const handleShowWelcome = () => {
     setShowWelcome(true);
+  };
+
+  const handleAuthenticated = (signedInUser: UserProfile, mode: AuthMode) => {
+    setUser(signedInUser);
+    setShowWelcome(false);
+    setActiveTab('home');
+    notify(
+      mode === 'register'
+        ? `Welcome to Transcheck, ${signedInUser.name}!`
+        : `Welcome back, ${signedInUser.name}!`
+    );
+  };
+
+  const handleSignOut = () => {
+    clearCurrentUser();
+    setUser(null);
+    setSelectedId(null);
+    setAuthMode('login');
+    notify('Signed out');
   };
 
   const isDetail = Boolean(selectedChecklist);
@@ -168,6 +195,18 @@ export default function App() {
     return (
       <div className="app-shell">
         <WelcomeScreen onGetStarted={handleGetStarted} />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="app-shell">
+        <AuthScreen
+          initialMode={authMode}
+          onAuthenticated={handleAuthenticated}
+          onBackToWelcome={handleShowWelcome}
+        />
       </div>
     );
   }
@@ -241,8 +280,10 @@ export default function App() {
             theme={theme}
             onToggleTheme={toggleTheme}
             checklists={checklists}
+            user={user}
             onResetSampleData={handleResetSampleData}
             onShowWelcome={handleShowWelcome}
+            onSignOut={handleSignOut}
             onNotify={notify}
           />
         )}

@@ -1,9 +1,15 @@
-import { DocumentChecklist, ThemeMode } from '../types';
+import { DocumentChecklist, ThemeMode, UserProfile } from '../types';
 import { getSeedChecklists } from '../data/templates';
 
 const CHECKLISTS_KEY = 'transcheck_checklists_v1';
 const THEME_KEY = 'transcheck_theme_v1';
 const WELCOME_KEY = 'transcheck_welcome_seen_v1';
+const USERS_KEY = 'transcheck_users_v1';
+const SESSION_KEY = 'transcheck_session_v1';
+
+interface StoredUser extends UserProfile {
+  password: string;
+}
 
 export function loadChecklists(): DocumentChecklist[] {
   try {
@@ -66,6 +72,103 @@ export function saveHasSeenWelcome(seen: boolean): void {
   } catch {
     // Ignore
   }
+}
+
+function loadUsers(): StoredUser[] {
+  try {
+    const raw = localStorage.getItem(USERS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? (parsed as StoredUser[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveUsers(users: StoredUser[]): void {
+  try {
+    localStorage.setItem(USERS_KEY, JSON.stringify(users));
+  } catch {
+    // Ignore
+  }
+}
+
+export function loadCurrentUser(): UserProfile | null {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as UserProfile;
+    if (parsed && parsed.email && parsed.name) return parsed;
+  } catch {
+    // Ignore
+  }
+  return null;
+}
+
+export function saveCurrentUser(user: UserProfile): void {
+  try {
+    localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+  } catch {
+    // Ignore
+  }
+}
+
+export function clearCurrentUser(): void {
+  try {
+    localStorage.removeItem(SESSION_KEY);
+  } catch {
+    // Ignore
+  }
+}
+
+export function registerLocalUser(
+  name: string,
+  email: string,
+  password: string
+): { user?: UserProfile; error?: string } {
+  const normalizedEmail = email.trim().toLowerCase();
+  const trimmedName = name.trim();
+  const users = loadUsers();
+
+  if (users.some((u) => u.email.toLowerCase() === normalizedEmail)) {
+    return { error: 'An account with this email already exists. Please login.' };
+  }
+
+  const newUser: StoredUser = {
+    name: trimmedName,
+    email: normalizedEmail,
+    password,
+    createdAt: new Date().toISOString(),
+  };
+  saveUsers([...users, newUser]);
+
+  const profile: UserProfile = {
+    name: newUser.name,
+    email: newUser.email,
+    createdAt: newUser.createdAt,
+  };
+  saveCurrentUser(profile);
+  return { user: profile };
+}
+
+export function loginLocalUser(
+  email: string,
+  password: string
+): { user?: UserProfile; error?: string } {
+  const normalizedEmail = email.trim().toLowerCase();
+  const users = loadUsers();
+  const found = users.find((u) => u.email.toLowerCase() === normalizedEmail);
+
+  if (!found || found.password !== password) {
+    return { error: 'Invalid email or password. Please check your details or sign up.' };
+  }
+
+  const profile: UserProfile = {
+    name: found.name,
+    email: found.email,
+    createdAt: found.createdAt,
+  };
+  saveCurrentUser(profile);
+  return { user: profile };
 }
 
 export function getChecklistStats(checklist: DocumentChecklist) {

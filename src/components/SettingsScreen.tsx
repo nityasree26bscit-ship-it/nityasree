@@ -1,12 +1,14 @@
-import { Download, Moon, RotateCcw, Shield, Sparkles, Sun } from 'lucide-react';
-import { DocumentChecklist, ThemeMode } from '../types';
+import { Download, LogOut, Moon, RotateCcw, Shield, Sparkles, Sun, User } from 'lucide-react';
+import { DocumentChecklist, ThemeMode, UserProfile } from '../types';
 
 interface SettingsScreenProps {
   theme: ThemeMode;
   onToggleTheme: () => void;
   checklists: DocumentChecklist[];
+  user: UserProfile;
   onResetSampleData: () => void;
   onShowWelcome: () => void;
+  onSignOut: () => void;
   onNotify: (message: string) => void;
 }
 
@@ -14,8 +16,10 @@ export function SettingsScreen({
   theme,
   onToggleTheme,
   checklists,
+  user,
   onResetSampleData,
   onShowWelcome,
+  onSignOut,
   onNotify,
 }: SettingsScreenProps) {
   const handleExport = () => {
@@ -35,9 +39,29 @@ export function SettingsScreen({
     <>
       <div className="section-header">
         <h2 className="section-title" style={{ fontSize: 15 }}>
-          Preferences & Data
+          Account &amp; Preferences
         </h2>
       </div>
+
+      <section className="card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+          <div className="template-icon" style={{ borderRadius: 999 }}>
+            <User size={20} />
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <p className="setting-title" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              {user.name}
+            </p>
+            <p className="setting-sub" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              {user.email}
+            </p>
+          </div>
+        </div>
+        <button type="button" className="btn btn-secondary" style={{ height: 38 }} onClick={onSignOut}>
+          <LogOut size={15} />
+          Sign Out
+        </button>
+      </section>
 
       <section className="card" style={{ padding: '4px 15px' }}>
         <div className="setting-row">

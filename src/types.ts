@@ -46,3 +46,10 @@ export interface DocumentTemplate {
 
 export type AppTab = 'home' | 'templates' | 'guide' | 'settings';
 export type ThemeMode = 'light' | 'dark';
+export type AuthMode = 'login' | 'register';
+
+export interface UserProfile {
+  name: string;
+  email: string;
+  createdAt: string;
+}
